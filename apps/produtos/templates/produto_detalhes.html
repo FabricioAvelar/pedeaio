@@ -2,174 +2,199 @@
 {% load static %}
 
 {% block titulo %}
-Produtos
+{{ produto.nome }}
 {% endblock %}
 
 {% block estilo %}
 <link rel="stylesheet" href="{% static 'style/produtos.css' %}">
 <link rel="stylesheet" href="{% static 'style/favoritos.css' %}">
+<style>
+    .detalhe-produto {
+        width: 100%;
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 20px 60px;
+        text-align: left;
+        box-sizing: border-box;
+    }
+
+    .detalhe-voltar {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: var(--muted, #666);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .detalhe-voltar:hover {
+        color: #FF6B0F;
+    }
+
+    .detalhe-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: start;
+        padding: 30px;
+        background: var(--surface, #fff);
+        border: 1px solid var(--border, #e3e5e8);
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
+    }
+
+    .detalhe-imagem img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .detalhe-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .detalhe-categoria {
+        display: inline-block;
+        margin-bottom: 12px;
+        padding: 4px 12px;
+        background: rgba(255, 107, 15, .1);
+        color: #D94F00;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .detalhe-info h1 {
+        margin: 0 0 8px;
+        font-size: 30px;
+        line-height: 1.2;
+    }
+
+    .detalhe-preco {
+        margin: 0 0 18px;
+        color: #FF6B0F;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .detalhe-descricao {
+        margin: 0 0 18px;
+        color: var(--muted, #666);
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .detalhe-status {
+        margin: 0 0 22px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .detalhe-acoes {
+        display: flex;
+        align-items: stretch;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .detalhe-acoes .btn-carrinho {
+        flex: 1;
+        width: auto;
+        margin-top: 0;
+    }
+
+    .detalhe-acoes .form-favorito,
+    .detalhe-acoes .btn-favorito {
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+        .detalhe-card {
+            grid-template-columns: 1fr;
+            gap: 24px;
+            padding: 20px;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block conteudo %}
 
-<section class="features">
-    <h1>Produtos</h1>
-    <p class="subheading">Em estoque</p>
+<section class="detalhe-produto">
 
-    <form method="GET" class="busca">
+    <a href="{% url 'produtos' %}" class="detalhe-voltar">
+        ← Voltar para produtos
+    </a>
 
-        <div class="busca-campo busca-produto">
-            <label for="buscar">Buscar produto</label>
+    <div class="detalhe-card">
 
-            <input
-                type="text"
-                id="buscar"
-                name="buscar"
-                placeholder="Digite o nome ou descrição..."
-                value="{{ busca }}"
-            >
-        </div>
-
-        <div class="busca-campo busca-categoria">
-            <label for="categoria">Categoria</label>
-
-            <select id="categoria" name="categoria">
-                <option value="">
-                    Todas as categorias
-                </option>
-
-                {% for item in categorias %}
-                    <option
-                        value="{{ item.id }}"
-                        {% if categoria == item.id|stringformat:"s" %}
-                            selected
-                        {% endif %}
-                    >
-                        {{ item.nome }}
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
-
-        <div class="busca-acoes">
-            <button type="submit" class="btn-buscar">
-                Buscar
-            </button>
-
-            {% if busca or categoria %}
-                <a href="{% url 'produtos' %}" class="btn-limpar">
-                    Limpar
-                </a>
+        <div class="detalhe-imagem">
+            {% if produto.imagem %}
+                <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
+            {% else %}
+                <img
+                    src="{% static 'imgs/sem-imagem.png' %}"
+                    alt="Sem imagem disponível para {{ produto.nome }}"
+                >
             {% endif %}
         </div>
 
-    </form>
+        <div class="detalhe-info">
 
-    {% if categorias_com_produtos %}
-        <div class="catalogo-categorias">
+            <span class="detalhe-categoria">{{ produto.categoria.nome }}</span>
 
-            {% for grupo in categorias_com_produtos %}
+            <h1>{{ produto.nome }}</h1>
 
-                <section class="categoria-bloco">
+            <p class="detalhe-preco">R$ {{ produto.preco }}</p>
 
-                    <h2 class="categoria-titulo">
-                        {{ grupo.categoria.nome }}
-                    </h2>
+            <p class="detalhe-descricao">{{ produto.descricao|linebreaksbr }}</p>
 
-                    <div class="features-grid">
+            <p class="detalhe-status">
+                {% if produto.disponivel %}
+                    Disponível
+                {% else %}
+                    Indisponível no momento
+                {% endif %}
+            </p>
 
-                        {% for produto in grupo.produtos %}
+            <div class="acoes-card detalhe-acoes">
 
-                            <div class="feature">
+                {% if produto.disponivel %}
+                    <a href="{% url 'adicionar_produto' produto.id %}" class="btn-outline btn-carrinho">
+                        Adicionar ao carrinho
+                    </a>
+                {% else %}
+                    <span class="btn-outline btn-carrinho">Indisponível</span>
+                {% endif %}
 
-                                <a
-                                    href="{% url 'produto_detalhes' produto.id %}"
-                                    class="produto-link"
-                                >
+                {% if user.is_authenticated %}
+                    <form method="POST" action="{% url 'alternar_favorito' produto.id %}" class="form-favorito">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button
+                            type="submit"
+                            class="btn-favorito {% if favorito %}ativo{% endif %}"
+                            title="{% if favorito %}Remover dos favoritos{% else %}Adicionar aos favoritos{% endif %}"
+                        >
+                            <i class="bi {% if favorito %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn-favorito" title="Entre para favoritar">
+                        <i class="bi bi-heart"></i>
+                    </a>
+                {% endif %}
 
-                                    <div class="image">
-
-                                        {% if produto.imagem %}
-
-                                            <img
-                                                src="{{ produto.imagem.url }}"
-                                                alt="{{ produto.nome }}"
-                                                width="230"
-                                                height="190"
-                                            >
-
-                                        {% else %}
-
-                                            <img
-                                                src="{% static 'imgs/sem-imagem.png' %}"
-                                                alt="Sem imagem disponível para {{ produto.nome }}"
-                                                width="230"
-                                                height="190"
-                                            >
-
-                                        {% endif %}
-
-                                    </div>
-
-                                    <h3>
-                                        {{ produto.nome }}
-                                    </h3>
-
-                                    <p>
-                                        R$ {{ produto.preco }}
-                                    </p>
-
-                                </a>
-
-                                <div class="acoes-card">
-
-                                    {% if produto.disponivel %}
-                                        <a href="{% url 'adicionar_produto' produto.id %}" class="btn-outline btn-carrinho">
-                                            Adicionar ao carrinho
-                                        </a>
-                                    {% else %}
-                                        <span class="btn-outline btn-carrinho">Indisponível</span>
-                                    {% endif %}
-
-                                    {% if user.is_authenticated %}
-                                        <form method="POST" action="{% url 'alternar_favorito' produto.id %}" class="form-favorito">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                            <button
-                                                type="submit"
-                                                class="btn-favorito {% if produto.id in favoritos_ids %}ativo{% endif %}"
-                                                title="{% if produto.id in favoritos_ids %}Remover dos favoritos{% else %}Adicionar aos favoritos{% endif %}"
-                                            >
-                                                <i class="bi {% if produto.id in favoritos_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
-                                            </button>
-                                        </form>
-                                    {% else %}
-                                        <a href="{% url 'login' %}" class="btn-favorito" title="Entre para favoritar">
-                                            <i class="bi bi-heart"></i>
-                                        </a>
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-                        {% endfor %}
-
-                    </div>
-                </section>
-
-            {% endfor %}
+            </div>
 
         </div>
 
-    {% else %}
-
-        <div class="sem-produtos">
-            <h2>Nenhum produto encontrado.</h2>
-            <p>Tente alterar a busca ou selecionar outra categoria.</p>
-        </div>
-
-    {% endif %}
+    </div>
 
 </section>
 
