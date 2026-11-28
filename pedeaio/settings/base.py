@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     'apps.api',
     'apps.favoritos',
     'apps.cupons',
+    'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -95,10 +96,20 @@ REST_FRAMEWORK = {
         'login': '10/min',
         'cadastro': '10/hour',
     },
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     'USER_ID_FIELD': 'username',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'PedeAió API',
+    'DESCRIPTION': 'API do PedeAió: cadastro, autenticação JWT, endereços, cardápio, carrinho, cupons, pedidos e entregas.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SCHEMA_PATH_PREFIX': r'/api/v1',
 }
