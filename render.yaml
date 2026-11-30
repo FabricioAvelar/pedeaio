@@ -16,7 +16,12 @@ services:
         fromDatabase:
           name: pedeaio_db
           property: connectionString
+      
+      - key: DJANGO_SETTINGS_MODULE
+        value: pedeaio.settings.prod
+      
       - key: SECRET_KEY
         generateValue: true
+      
       - key: WEB_CONCURRENCY
         value: 4
