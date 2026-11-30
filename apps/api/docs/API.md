@@ -158,7 +158,7 @@ Invalida o refresh token, que não poderá mais ser usado.
 
 | Campo | Tipo | Obrigatório | Regras |
 |---|---|---|---|
-| `cpf` | texto | sim | Exatamente 11 números, sem pontos e traço |
+| `cpf` | texto | sim | 11 números, com ou sem pontos e traço (a API guarda só os números) |
 | `first_name` | texto | sim | Não pode ser vazio |
 | `last_name` | texto | não | |
 | `email` | texto | sim | Deve ser um e-mail único |
@@ -244,13 +244,14 @@ Todas as rotas exigem login e só enxergam endereços do **próprio usuário**.
 ```json
 {
   "id": 3,
+  "cep": "59000000",
   "rua": "Rua das Flores",
   "numero": "120",
   "cidade": "Canguaretama",
   "estado": "RN"
 }
 ```
-`estado` deve ter 2 letras (a API converte para maiúsculas).
+`estado` deve ter 2 letras (a API converte para maiúsculas). O `cep` é opcional: aceita `59000-000` ou `59000000` e a API devolve só os 8 números (vazio se não informado).
 
 ### `GET /enderecos/` — Listar
 **Resposta — 200 OK:** lista de objetos Endereço.
@@ -259,6 +260,7 @@ Todas as rotas exigem login e só enxergam endereços do **próprio usuário**.
 **Corpo**
 ```json
 {
+  "cep": "59000-000",
   "rua": "Rua das Flores",
   "numero": "120",
   "cidade": "Canguaretama",

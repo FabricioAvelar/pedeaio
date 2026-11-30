@@ -8,6 +8,7 @@ Editar Endereço
 {% block estilo %}
 <link rel="stylesheet" href="{% static 'style/perfil.css' %}">
 <link rel="stylesheet" href="{% static 'style/endereco_editar.css' %}">
+<link rel="stylesheet" href="{% static 'style/cep.css' %}">
 {% endblock %}
 
 {% block conteudo %}
@@ -32,6 +33,15 @@ Editar Endereço
                         {{ form.non_field_errors }}
                     </div>
                 {% endif %}
+
+                <div class="form-item">
+                    <label for="{{ form.cep.id_for_label }}">
+                        CEP
+                    </label>
+
+                    {{ form.cep }}
+                    {{ form.cep.errors }}
+                </div>
 
                 <div class="form-item">
                     <label for="{{ form.rua.id_for_label }}">
@@ -84,4 +94,9 @@ Editar Endereço
         </section>
     </main>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/mascaras.js' %}"></script>
+<script src="{% static 'js/cep.js' %}"></script>
 {% endblock %}

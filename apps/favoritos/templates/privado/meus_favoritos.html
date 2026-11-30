@@ -6,17 +6,27 @@ Meus Favoritos
 {% endblock %}
 
 {% block estilo %}
+{% if user.is_staff %}
+<link rel="stylesheet" href="{% static 'style/dashboard.css' %}">
+{% else %}
 <link rel="stylesheet" href="{% static 'style/perfil.css' %}">
+{% endif %}
 <link rel="stylesheet" href="{% static 'style/favoritos.css' %}">
 {% endblock %}
 
 {% block conteudo %}
 
-<div class="container">
+{% if user.is_staff %}
+<div class="container-admin">
+    {% include 'privado/sidebar_admin.html' %}
 
+    <main class="conteudo-admin">
+{% else %}
+<div class="container">
     {% include 'privado/sidebar.html' %}
 
     <main class="conteudo">
+{% endif %}
         <section class="favoritos">
 
             <div class="favoritos-cabecalho">

@@ -4,95 +4,27 @@
 {% block titulo %}Meus Cupons{% endblock %}
 
 {% block estilo %}
-<link rel="stylesheet" href="{% static 'style/perfil.css' %}">
-<link rel="stylesheet" href="{% static 'style/cupons.css' %}">
 {% if user.is_staff %}
-<style>
-    .sidebar-admin {
-        flex: 0 0 260px;
-        width: 260px;
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-        padding: 24px 18px;
-        background: var(--surface, #fff);
-        border: 1px solid var(--border, #e3e5e8);
-        border-radius: 12px;
-        box-sizing: border-box;
-        align-self: flex-start;
-    }
-
-    .admin-info {
-        padding-bottom: 16px;
-        border-bottom: 1px solid var(--border, #e3e5e8);
-    }
-
-    .admin-info h2 {
-        margin: 0 0 4px;
-        font-size: 20px;
-    }
-
-    .admin-info p {
-        margin: 0;
-        color: var(--muted, #666);
-        font-size: 13px;
-        word-break: break-all;
-    }
-
-    .sidebar-admin-menu {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .sidebar-admin-menu a,
-    .sidebar-admin-sair {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 12px;
-        color: var(--text, #222);
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-        border-radius: 8px;
-        transition: background .2s ease, color .2s ease;
-    }
-
-    .sidebar-admin-menu a:hover,
-    .sidebar-admin-sair:hover {
-        background: rgba(255, 107, 15, .1);
-        color: #D94F00;
-    }
-
-    .sidebar-admin-sair {
-        margin-top: auto;
-        border-top: 1px solid var(--border, #e3e5e8);
-        border-radius: 0 0 8px 8px;
-        padding-top: 14px;
-    }
-
-    @media (max-width: 768px) {
-        .sidebar-admin {
-            flex: 1 1 auto;
-            width: 100%;
-        }
-    }
-</style>
+<link rel="stylesheet" href="{% static 'style/dashboard.css' %}">
+{% else %}
+<link rel="stylesheet" href="{% static 'style/perfil.css' %}">
 {% endif %}
+<link rel="stylesheet" href="{% static 'style/cupons.css' %}">
 {% endblock %}
 
 {% block conteudo %}
 
-<div class="container">
+{% if user.is_staff %}
+<div class="container-admin">
+    {% include 'privado/sidebar_admin.html' %}
 
-    {% if user.is_staff %}
-        {% include 'privado/sidebar_admin.html' %}
-    {% else %}
-        {% include 'privado/sidebar.html' %}
-    {% endif %}
+    <main class="conteudo-admin">
+{% else %}
+<div class="container">
+    {% include 'privado/sidebar.html' %}
 
     <main class="conteudo">
+{% endif %}
         <section class="cupons">
 
             <div class="cupons-cabecalho">

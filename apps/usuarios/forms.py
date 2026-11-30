@@ -1,6 +1,7 @@
 from django import forms
 from django.forms import ModelForm
 from .models import Usuario, Endereco
+from .validators import normalizar_cep
 
 
 class UsuarioForm(ModelForm):
@@ -68,12 +69,31 @@ class UsuarioEditarForm(ModelForm):
 
 
 class EnderecoForm(ModelForm):
+    # Aceita "59000-000" (com a máscara); o valor salvo tem só os 8 números
+    cep = forms.CharField(
+        label='CEP',
+        required=False,
+        max_length=9,
+        widget=forms.TextInput(attrs={
+            'placeholder': '00000-000',
+            'inputmode': 'numeric',
+            'maxlength': '9',
+            'autocomplete': 'postal-code',
+            'data-mask': 'cep',
+            'data-cep': '',
+        }),
+    )
+
     class Meta:
         model = Endereco
 
         fields = [
+            'cep',
             'rua',
             'numero',
             'cidade',
             'estado',
         ]
+
+    def clean_cep(self):
+        return normalizar_cep(self.cleaned_data.get('cep'))

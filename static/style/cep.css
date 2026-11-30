@@ -1,0 +1,14 @@
+.cep-status {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+.cep-status[data-tipo="ok"] {
+    color: #1f8a4c;
+}
+
+.cep-status[data-tipo="aviso"] {
+    color: #b07800;
+}

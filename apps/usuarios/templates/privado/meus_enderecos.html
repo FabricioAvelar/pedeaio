@@ -49,6 +49,7 @@ Meus Endereços
 
                                     <p>
                                         {{ endereco.cidade }}/{{ endereco.estado }}
+                                        {% if endereco.cep %}· CEP {{ endereco.cep_formatado }}{% endif %}
                                     </p>
                                 </div>
                             </div>

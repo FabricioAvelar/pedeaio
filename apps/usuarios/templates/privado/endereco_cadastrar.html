@@ -7,6 +7,7 @@ Cadastrar endereço
 
 {% block estilo %}
 <link rel="stylesheet" href="{% static 'style/endereco.css' %}">
+<link rel="stylesheet" href="{% static 'style/cep.css' %}">
 {% endblock %}
 
 {% block conteudo %}
@@ -33,4 +34,9 @@ Cadastrar endereço
 
 </main>
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/mascaras.js' %}"></script>
+<script src="{% static 'js/cep.js' %}"></script>
 {% endblock %}

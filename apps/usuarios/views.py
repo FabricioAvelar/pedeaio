@@ -41,7 +41,7 @@ def dashboard(request):
 @login_required
 def meus_dados(request):
     if request.user.is_staff:
-        return render(request, 'privado/dash_adm.html')
+        return redirect('dashboard')
 
     pedidos = Pedido.objects.filter(
         usuario=request.user

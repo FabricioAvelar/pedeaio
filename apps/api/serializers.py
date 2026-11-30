@@ -6,6 +6,7 @@ from apps.pedidos.models import ItemCarrinho, Pedido, ItemPedido, HistoricoStatu
 from apps.entregas.models import Entrega
 from apps.produtos.models import Categoria, Produto
 from apps.usuarios.models import Usuario, Endereco
+from apps.usuarios.validators import normalizar_cep, normalizar_cpf
 
 
 # Usuários
@@ -24,6 +25,8 @@ class UsuarioCadastroSerializer(serializers.ModelSerializer):
             message='Já existe um usuário com este e-mail.'
         )]
     )
+    # Aceita com ou sem pontuação; o valor salvo tem só os 11 números
+    cpf = serializers.CharField(max_length=14)
     password = serializers.CharField(write_only=True)
     password2 = serializers.CharField(write_only=True)
 
@@ -35,9 +38,12 @@ class UsuarioCadastroSerializer(serializers.ModelSerializer):
         }
 
     def validate_cpf(self, valor):
-        if not valor.isdigit() or len(valor) != 11:
-            raise serializers.ValidationError('Informe o CPF com 11 números, sem pontos e traço.')
-        return valor
+        cpf = normalizar_cpf(valor)
+
+        if Usuario.objects.filter(pk=cpf).exists():
+            raise serializers.ValidationError('Já existe um usuário com este CPF.')
+
+        return cpf
 
     def validate(self, dados):
         if dados['password'] != dados['password2']:
@@ -53,9 +59,15 @@ class UsuarioCadastroSerializer(serializers.ModelSerializer):
 
 # Endereços
 class EnderecoSerializer(serializers.ModelSerializer):
+    # Opcional; aceita com ou sem hífen e salva só os 8 números
+    cep = serializers.CharField(max_length=9, required=False, allow_blank=True)
+
     class Meta:
         model = Endereco
-        fields = ['id', 'rua', 'numero', 'cidade', 'estado']
+        fields = ['id', 'cep', 'rua', 'numero', 'cidade', 'estado']
+
+    def validate_cep(self, valor):
+        return normalizar_cep(valor)
 
     def validate_estado(self, valor):
         valor = valor.strip().upper()
