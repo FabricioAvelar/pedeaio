@@ -1,188 +1,146 @@
+
 {% extends 'base.html' %}
 {% load static %}
 
-{% block titulo %}
-Painel Administrativo
-{% endblock %}
+{% block titulo %}Painel Administrativo{% endblock %}
 
 {% block estilo %}
+<link rel="stylesheet" href="{% static 'style/dashboard.css' %}">
 <link rel="stylesheet" href="{% static 'style/produto_gerenciar.css' %}">
 {% endblock %}
 
 {% block conteudo %}
-
-<div class="dashboard-header">
-    <h1>Painel Administrativo</h1>
-    <p>Gerencie os produtos e acompanhe o funcionamento do sistema.</p>
-
-    <div class="dashboard-cards">
-        <div class="dashboard-card">
-            <h3>📦 Produtos</h3>
-            <p>{{ produtos|length }}</p>
+<div class="container-admin">
+    {% include 'privado/sidebar_admin.html' %}
+    <main class="conteudo-admin pagina-produtos-admin">
+        <div class="dashboard-header">
+            <h1>Painel Administrativo</h1>
+            <p>Gerencie os produtos e acompanhe o funcionamento do sistema.</p>
+            <div class="dashboard-cards">
+                <div class="dashboard-card">
+                    <h3>📦 Produtos</h3>
+                    <p>{{ produtos|length }}</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>🛒 Pedidos</h3>
+                    <p>Em breve</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>👥 Clientes</h3>
+                    <p>Em breve</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>💰 Vendas</h3>
+                    <p>Em breve</p>
+                </div>
+            </div>
         </div>
 
-        <div class="dashboard-card">
-            <h3>🛒 Pedidos</h3>
-            <p>Em breve</p>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>👥 Clientes</h3>
-            <p>Em breve</p>
-        </div>
-
-        <div class="dashboard-card">
-            <h3>💰 Vendas</h3>
-            <p>Em breve</p>
-        </div>
-    </div>
-</div>
-
-<div class="container-gerenciar">
-
-    <div class="painel">
-        <div class="painel-header">
-            <h2>Gerenciamento de Produtos</h2>
-            <p>Cadastre, edite e remova produtos do cardápio.</p>
-            <br>
-        </div>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Imagem</th>
-                    <th>Produto</th>
-                    <th>Categoria</th>
-                    <th>Preço</th>
-                    <th>Estoque</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for produto in produtos %}
-                    <tr>
-                        <td>
-                            {% if produto.imagem %}
-                                <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
-                            {% else %}
-                                <img src="{% static 'imgs/sem-imagem.png' %}" alt="Sem imagem">
-                            {% endif %}
-                        </td>
-
-                        <td>{{ produto.nome }}</td>
-
-                        <td>{{ produto.categoria.nome }}</td>
-
-                        <td>R$ {{ produto.preco }}</td>
-
-                        <td>
-                            <form action="{% url 'produto_alternar_disponibilidade' produto.id %}" method="POST">
-                            {% csrf_token %}
-                                <button type="submit" class="btn-disponibilidade {% if produto.disponivel %}ativo{% endif %}">
-                                    {% if produto.disponivel %}Disponível{% else %}Esgotado{% endif %}
-                                </button>
-                            </form>
-                        </td>
-
-                        <td>
-                            <div class="acoes-produto">
-                                <a href="{% url 'produto_editar' produto.id %}" class="btn-editar">
-                                    Editar
-                                </a>
-
-                                <form action="{% url 'produto_remover' produto.id %}" method="POST">
-                                    {% csrf_token %}
-
-                                    <button class="btn-excluir" type="submit">
-                                        Excluir
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-
-                {% empty %}
-                    <tr>
-                        <td colspan="6" class="sem-produtos">
-                            Nenhum produto cadastrado.
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    <div class="cadastro">
-        <h2>
-            {% if produto_form.instance.pk %}
-                Editar Produto
-            {% else %}
-                Cadastrar Produto
-            {% endif %}
-        </h2>
-
-        <form method="POST" enctype="multipart/form-data">
-            {% csrf_token %}
-
-            <div class="campo">
-                <label for="{{ produto_form.nome.id_for_label }}">Nome</label>
-                {{ produto_form.nome }}
+        <div class="container-gerenciar">
+            <div class="painel">
+                <div class="painel-header">
+                    <h2>Gerenciamento de Produtos</h2>
+                    <p>Cadastre, edite e remova produtos do cardápio.</p>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Imagem</th>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th>Preço</th>
+                            <th>Estoque</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produto in produtos %}
+                            <tr>
+                                <td>
+                                    {% if produto.imagem %}
+                                        <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
+                                    {% else %}
+                                        <img src="{% static 'imgs/sem-imagem.png' %}" alt="Sem imagem">
+                                    {% endif %}
+                                </td>
+                                <td>{{ produto.nome }}</td>
+                                <td>{{ produto.categoria.nome }}</td>
+                                <td>R$ {{ produto.preco }}</td>
+                                <td>
+                                    <form action="{% url 'produto_alternar_disponibilidade' produto.id %}" method="POST">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-disponibilidade {% if produto.disponivel %}ativo{% endif %}">
+                                            {% if produto.disponivel %}Disponível{% else %}Esgotado{% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <div class="acoes-produto">
+                                        <a href="{% url 'produto_editar' produto.id %}" class="btn-editar">Editar</a>
+                                        <form action="{% url 'produto_remover' produto.id %}" method="POST">
+                                            {% csrf_token %}
+                                            <button class="btn-excluir" type="submit">Excluir</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="sem-produtos">Nenhum produto cadastrado.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
 
-            <div class="campo">
-                <label for="{{ produto_form.descricao.id_for_label }}">Descrição</label>
-                {{ produto_form.descricao }}
-            </div>
-
-            <div class="campo">
-                <label for="{{ produto_form.preco.id_for_label }}">Preço</label>
-                {{ produto_form.preco }}
-            </div>
-
-            <div class="campo">
-                <label for="{{ produto_form.categoria.id_for_label }}">Categoria</label>
-                {{ produto_form.categoria }}
-            </div>
-
-            <div class="campo campo-imagem">
-                <label for="{{ produto_form.imagem.id_for_label }}">Imagem</label>
-
-                {% if produto_form.instance.imagem %}
-                    <div class="imagem-atual">
-                        <img src="{{ produto_form.instance.imagem.url }}" alt="Imagem atual de {{ produto_form.instance.nome }}">
-
-                        <label class="imagem-remover" for="imagem-clear_id">
-                            <input type="checkbox" name="imagem-clear" id="imagem-clear_id">
-                            Remover imagem
-                        </label>
+            <div class="cadastro">
+                <h2>{% if produto_form.instance.pk %}Editar Produto{% else %}Cadastrar Produto{% endif %}</h2>
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="campo">
+                        <label for="{{ produto_form.nome.id_for_label }}">Nome</label>
+                        {{ produto_form.nome }}
                     </div>
-                {% endif %}
-
-                <input type="file" name="imagem" id="{{ produto_form.imagem.id_for_label }}" accept="image/*">
-                {{ produto_form.imagem.errors }}
-
-                <small>Opcional. Sem imagem, o cardápio mostra uma imagem padrão.</small>
+                    <div class="campo">
+                        <label for="{{ produto_form.descricao.id_for_label }}">Descrição</label>
+                        {{ produto_form.descricao }}
+                    </div>
+                    <div class="campo">
+                        <label for="{{ produto_form.preco.id_for_label }}">Preço</label>
+                        {{ produto_form.preco }}
+                    </div>
+                    <div class="campo">
+                        <label for="{{ produto_form.categoria.id_for_label }}">Categoria</label>
+                        {{ produto_form.categoria }}
+                    </div>
+                    <div class="campo campo-imagem">
+                        <label for="{{ produto_form.imagem.id_for_label }}">Imagem</label>
+                        {% if produto_form.instance.imagem %}
+                            <div class="imagem-atual">
+                                <img src="{{ produto_form.instance.imagem.url }}" alt="Imagem atual de {{ produto_form.instance.nome }}">
+                                <label class="imagem-remover" for="imagem-clear_id">
+                                    <input type="checkbox" name="imagem-clear" id="imagem-clear_id">
+                                    Remover imagem
+                                </label>
+                            </div>
+                        {% endif %}
+                        <input type="file" name="imagem" id="{{ produto_form.imagem.id_for_label }}" accept="image/*">
+                        {{ produto_form.imagem.errors }}
+                        <small>Opcional. Sem imagem, o cardápio mostra uma imagem padrão.</small>
+                    </div>
+                    <div class="campo campo-check">
+                        <label for="{{ produto_form.disponivel.id_for_label }}">
+                            {{ produto_form.disponivel }}
+                            <span>Disponível (em estoque)</span>
+                        </label>
+                        <small>Desmarque quando o produto esgotar. Ele continua no cardápio, mas não entra no carrinho.</small>
+                    </div>
+                    <button class="btn-salvar" type="submit" name="cadastrar_produto">
+                        {% if produto_form.instance.pk %}Salvar Alterações{% else %}Cadastrar Produto{% endif %}
+                    </button>
+                </form>
             </div>
-
-            <div class="campo campo-check">
-                <label for="{{ produto_form.disponivel.id_for_label }}">
-                    {{ produto_form.disponivel }}
-                    <span>Disponível (em estoque)</span>
-                </label>
-                <small>Desmarque quando o produto esgotar. Ele continua no cardápio, mas não entra no carrinho.</small>
-            </div>
-
-            <button class="btn-salvar" type="submit" name="cadastrar_produto">
-                {% if produto_form.instance.pk %}
-                    Salvar Alterações
-                {% else %}
-                    Cadastrar Produto
-                {% endif %}
-            </button>
-        </form>
-    </div>
-
+        </div>
+    </main>
 </div>
-
 {% endblock %}

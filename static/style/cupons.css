@@ -1,103 +1,495 @@
+
 /* CARRINHO */
 .linha-resumo {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 14px; font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font-size: 15px;
 }
-.linha-desconto { color: #2e7d32; font-weight: 600; }
-.cupom-box { margin-bottom: 16px; }
 
-.cupom-form { display: flex; gap: 8px; }
-.cupom-form input {
-    flex: 1; min-width: 0; height: 40px; padding: 0 12px;
-    background: #fff; color: var(--text);
-    border: 1px solid var(--border); border-radius: 7px;
-    font-size: 14px; text-transform: uppercase; outline: none;
+.linha-desconto {
+    color: #2e7d32;
+    font-weight: 600;
 }
-.cupom-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,107,15,.1); }
+
+.cupom-box {
+    margin-bottom: 16px;
+}
+
+.cupom-form {
+    display: flex;
+    gap: 8px;
+}
+
+.cupom-form input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 14px;
+    text-transform: uppercase;
+    outline: none;
+}
+
+.cupom-form input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255,107,15,.1);
+}
+
 .cupom-form button {
-    height: 40px; padding: 0 16px; background: #fff; color: var(--text);
-    border: 1px solid var(--btn-border); border-radius: 7px;
-    font-size: 13px; font-weight: 600; cursor: pointer;
+    height: 40px;
+    padding: 0 16px;
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--btn-border);
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
     transition: background .25s ease, color .25s ease;
 }
-.cupom-form button:hover { background: #FF6B0F; color: #fff; border-color: #FF6B0F; }
+
+.cupom-form button:hover {
+    background: #FF6B0F;
+    color: #fff;
+    border-color: #FF6B0F;
+}
 
 .cupom-aplicado {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 12px; background: #e8f5e9; color: #2e7d32;
-    border: 1px dashed #2e7d32; border-radius: 8px;
-    font-size: 14px; font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px dashed #2e7d32;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
 }
+
 .cupom-remover {
-    background: none; color: #c62828; border: none;
-    font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer;
+    background: none;
+    color: #c62828;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
 }
 
 /* PÁGINA MEUS CUPONS */
-.cupons { width: 100%; max-width: 1000px; margin: 0 auto; }
-.cupons-cabecalho { margin-bottom: 30px; }
-.cupons-cabecalho h1 { margin-bottom: 8px; font-size: 32px; }
-.cupons-cabecalho p { color: var(--muted); }
-.cupons-lista { display: flex; flex-direction: column; gap: 18px; }
+.cupons {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.cupons-cabecalho {
+    margin-bottom: 30px;
+}
+
+.cupons-cabecalho h1 {
+    margin-bottom: 8px;
+    font-size: 32px;
+}
+
+.cupons-cabecalho p {
+    color: var(--muted);
+}
+
+.cupons-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
 
 .cupom-card {
-    display: flex; align-items: center; gap: 20px; padding: 22px 26px;
-    background: var(--surface); border: 2px dashed #FF6B0F; border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 26px;
+    background: var(--surface);
+    border: 2px dashed #FF6B0F;
+    border-radius: 15px;
 }
+
 .cupom-card-icone {
-    display: flex; align-items: center; justify-content: center;
-    width: 50px; height: 50px; flex-shrink: 0;
-    background: #fff7e8; color: #FF6B0F; border-radius: 50%; font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    background: #fff7e8;
+    color: #FF6B0F;
+    border-radius: 50%;
+    font-size: 22px;
 }
-.cupom-card-info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.cupom-card-codigo { font-size: 20px; letter-spacing: 1px; }
-.cupom-card-desconto { color: #FF6B0F; font-weight: 700; }
-.cupom-card-info p, .cupom-card-info small { color: var(--muted); font-size: 13px; }
-.cupom-card-acao { display: flex; flex-direction: column; gap: 8px; }
+
+.cupom-card-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cupom-card-codigo {
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+
+.cupom-card-desconto {
+    color: #FF6B0F;
+    font-weight: 700;
+}
+
+.cupom-card-info p,
+.cupom-card-info small {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.cupom-card-acao {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
 
 .btn-cupom {
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: 10px 16px; background: #FF6B0F; color: #fff;
-    border: 1px solid #FF6B0F; border-radius: 8px;
-    font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    background: #FF6B0F;
+    color: #fff;
+    border: 1px solid #FF6B0F;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
     transition: background .25s ease, transform .25s ease;
 }
-.btn-cupom:hover { background: #D94F00; transform: translateY(-2px); }
-.cupom-selo { text-align: center; color: #2e7d32; font-size: 12px; font-weight: 700; }
+
+.btn-cupom:hover {
+    background: #D94F00;
+    transform: translateY(-2px);
+}
+
+.cupom-selo {
+    text-align: center;
+    color: #2e7d32;
+    font-size: 12px;
+    font-weight: 700;
+}
 
 .sem-cupons {
-    padding: 50px 30px; background: var(--surface);
-    border: 1px solid var(--border); border-radius: 15px; text-align: center;
+    padding: 50px 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    text-align: center;
 }
-.sem-cupons > p:first-child { margin-bottom: 10px; color: #FF6B0F; font-size: 34px; }
-.sem-cupons h2 { margin-bottom: 8px; }
-.sem-cupons p { color: var(--muted); }
 
-/* ADMIN */
+.sem-cupons > p:first-child {
+    margin-bottom: 10px;
+    color: #FF6B0F;
+    font-size: 34px;
+}
+
+.sem-cupons h2 {
+    margin-bottom: 8px;
+}
+
+.sem-cupons p {
+    color: var(--muted);
+}
+
+/* ADMIN - ESTRUTURA */
+.pagina-cupons-admin {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.pagina-cupons-admin .painel-categorias {
+    width: 100%;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+    box-sizing: border-box;
+}
+
+.pagina-cupons-admin .painel-header {
+    margin-bottom: 25px;
+}
+
+.pagina-cupons-admin .painel-header h1 {
+    margin-bottom: 8px;
+    font-size: 28px;
+}
+
+.pagina-cupons-admin .painel-header p {
+    color: var(--muted);
+}
+
+/* FORMULÁRIO */
+.pagina-cupons-admin .categoria-formulario {
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--border);
+}
+
+.pagina-cupons-admin .categoria-formulario h2 {
+    margin-bottom: 20px;
+}
+
 .cupom-form-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 0 20px; margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+    margin-bottom: 15px;
 }
-.cupom-form-grid .campo input[type="text"],
-.cupom-form-grid .campo input[type="number"],
-.cupom-form-grid .campo input[type="datetime-local"],
-.cupom-form-grid .campo select {
-    padding: 12px; background: #fff; color: var(--text);
-    border: 1px solid var(--border); border-radius: 8px;
-    font-size: 1rem; outline: none;
+
+.pagina-cupons-admin .campo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-bottom: 18px;
 }
-.campo-check { flex-direction: row; align-items: center; gap: 10px; }
-.campo-check label { margin: 0; order: 2; }
-.campo-ajuda { margin-top: 6px; color: var(--muted); }
-.campo-erro { margin-top: 6px; color: #c62828; font-weight: 600; }
 
-.tabela-rolavel { overflow-x: auto; }
-.lista-categorias .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.pagina-cupons-admin .campo label {
+    margin-bottom: 8px;
+    font-weight: 600;
+}
 
-.selo-status { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-.selo-status.ativo { background: #e8f5e9; color: #2e7d32; }
-.selo-status.inativo { background: #eee; color: var(--muted); }
+.cupom-form-grid .campo input:not([type="checkbox"]),
+.cupom-form-grid .campo select,
+.cupom-form-grid .campo textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.cupom-form-grid .campo input:focus,
+.cupom-form-grid .campo select:focus,
+.cupom-form-grid .campo textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,107,15,.1);
+}
+
+/* CHECKBOXES */
+.pagina-cupons-admin .campo-check {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.pagina-cupons-admin .campo-check label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.pagina-cupons-admin .campo-check input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #FF6B0F;
+    cursor: pointer;
+}
+
+.campo-ajuda {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.campo-erro {
+    margin-top: 6px;
+    color: #c62828;
+    font-weight: 600;
+}
+
+/* BOTÕES */
+.pagina-cupons-admin .btn-salvar,
+.pagina-cupons-admin .btn-cancelar {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: .95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease, transform .25s ease;
+}
+
+.pagina-cupons-admin .btn-salvar {
+    background: #FF6B0F;
+    color: #fff;
+    border: 1px solid #FF6B0F;
+}
+
+.pagina-cupons-admin .btn-salvar:hover {
+    background: #D94F00;
+    border-color: #D94F00;
+    transform: translateY(-2px);
+}
+
+.pagina-cupons-admin .btn-cancelar {
+    margin-left: 10px;
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--btn-border);
+}
+
+.pagina-cupons-admin .btn-cancelar:hover {
+    background: #FF6B0F;
+    color: #fff;
+    border-color: #FF6B0F;
+}
+
+/* TABELA */
+.pagina-cupons-admin .lista-categorias h2 {
+    margin-bottom: 20px;
+}
+
+.tabela-rolavel {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.pagina-cupons-admin .lista-categorias table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.pagina-cupons-admin .lista-categorias th,
+.pagina-cupons-admin .lista-categorias td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.pagina-cupons-admin .lista-categorias th {
+    font-weight: 600;
+}
+
+.pagina-cupons-admin .lista-categorias tbody tr {
+    transition: background .2s ease;
+}
+
+.pagina-cupons-admin .lista-categorias tbody tr:hover {
+    background: var(--soft);
+}
+
+/* AÇÕES */
+.pagina-cupons-admin .acoes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pagina-cupons-admin .form-excluir {
+    display: inline;
+}
+
+.pagina-cupons-admin .btn-editar,
+.pagina-cupons-admin .btn-excluir {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease, transform .25s ease;
+}
+
+.pagina-cupons-admin .btn-editar {
+    background: #FF6B0F;
+    color: #fff;
+    border: 1px solid #FF6B0F;
+}
+
+.pagina-cupons-admin .btn-editar:hover {
+    background: #D94F00;
+    border-color: #D94F00;
+    transform: translateY(-2px);
+}
+
+.pagina-cupons-admin .btn-excluir {
+    background: #fff;
+    color: #c62828;
+    border: 1px solid #c62828;
+}
+
+.pagina-cupons-admin .btn-excluir:hover {
+    background: #c62828;
+    color: #fff;
+}
+
+.selo-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.selo-status.ativo {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.selo-status.inativo {
+    background: #eee;
+    color: var(--muted);
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 850px) {
+    .pagina-cupons-admin .painel-categorias {
+        padding: 20px;
+    }
+}
 
 @media (max-width: 700px) {
-    .cupom-card { flex-direction: column; align-items: flex-start; }
+    .cupom-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cupom-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .pagina-cupons-admin .acoes {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .pagina-cupons-admin .btn-cancelar {
+        margin: 10px 0 0;
+    }
 }
