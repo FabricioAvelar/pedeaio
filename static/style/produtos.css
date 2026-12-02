@@ -1,6 +1,4 @@
-/* =========================
-   CATÁLOGO DE PRODUTOS
-========================= */
+/* CATÁLOGO DE PRODUTOS */
 
 .features {
     padding: 60px 20px;
@@ -18,9 +16,7 @@
     color: var(--muted);
 }
 
-/* =========================
-   BUSCA E FILTROS
-========================= */
+/* BUSCA E FILTROS */
 
 .busca {
     display: flex;
@@ -140,9 +136,7 @@
     transform: translateY(-2px);
 }
 
-/* =========================
-   CATEGORIAS
-========================= */
+/* CATEGORIAS */
 
 .catalogo-categorias {
     width: 100%;
@@ -163,9 +157,7 @@
     text-align: left;
 }
 
-/* =========================
-   GRADE DE PRODUTOS
-========================= */
+/* GRADE DE PRODUTOS */
 
 .features-grid {
     display: grid;
@@ -196,8 +188,14 @@
 }
 
 .feature h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
     margin: 15px 0 8px;
     font-size: 18px;
+    line-height: 1.3;
 }
 
 .feature p {
@@ -208,16 +206,23 @@
 }
 
 .image {
-    display: flex;
-    justify-content: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--border);
+    border-radius: 10px;
 }
 
 .image img {
+    display: block;
     width: 100%;
-    max-width: 230px;
-    height: 190px;
+    height: 100%;
     object-fit: cover;
-    border-radius: 8px;
+    transition: transform .4s ease;
+}
+
+.feature:hover .image img {
+    transform: scale(1.04);
 }
 
 /* BOTÃO CARRINHO */
@@ -246,9 +251,7 @@
     transform: translateY(-2px);
 }
 
-/* =========================
-   SEM RESULTADOS
-========================= */
+/* SEM RESULTADOS */
 
 .sem-produtos {
     width: 100%;
@@ -268,9 +271,7 @@
     font-size: 14px;
 }
 
-/* =========================
-   RESPONSIVO
-========================= */
+/* RESPONSIVO */
 
 @media (max-width: 700px) {
     .features {
@@ -305,9 +306,7 @@
     }
 }
 
-/* =========================
-   ANIMAÇÃO
-========================= */
+/* ANIMAÇÃO */
 
 @keyframes fadeInUp {
     from {
@@ -321,9 +320,7 @@
     }
 }
 
-/* =========================
-   DETALHES DO PRODUTO
-========================= */
+/* DETALHES DO PRODUTO */
 
 .detalhe-produto {
     width: 100%;

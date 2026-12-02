@@ -8,119 +8,7 @@
 {% block estilo %}
 <link rel="stylesheet" href="{% static 'style/produtos.css' %}">
 <link rel="stylesheet" href="{% static 'style/favoritos.css' %}">
-<style>
-    .detalhe-produto {
-        width: 100%;
-        max-width: 1000px;
-        margin: 0 auto;
-        padding: 40px 20px 60px;
-        text-align: left;
-        box-sizing: border-box;
-    }
-
-    .detalhe-voltar {
-        display: inline-block;
-        margin-bottom: 20px;
-        color: var(--muted, #666);
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-    .detalhe-voltar:hover {
-        color: #FF6B0F;
-    }
-
-    .detalhe-card {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 40px;
-        align-items: start;
-        padding: 30px;
-        background: var(--surface, #fff);
-        border: 1px solid var(--border, #e3e5e8);
-        border-radius: 12px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
-    }
-
-    .detalhe-imagem img {
-        display: block;
-        width: 100%;
-        height: auto;
-        aspect-ratio: 4 / 3;
-        object-fit: cover;
-        border-radius: 10px;
-    }
-
-    .detalhe-info {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .detalhe-categoria {
-        display: inline-block;
-        margin-bottom: 12px;
-        padding: 4px 12px;
-        background: rgba(255, 107, 15, .1);
-        color: #D94F00;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .detalhe-info h1 {
-        margin: 0 0 8px;
-        font-size: 30px;
-        line-height: 1.2;
-    }
-
-    .detalhe-preco {
-        margin: 0 0 18px;
-        color: #FF6B0F;
-        font-size: 26px;
-        font-weight: 700;
-    }
-
-    .detalhe-descricao {
-        margin: 0 0 18px;
-        color: var(--muted, #666);
-        font-size: 15px;
-        line-height: 1.7;
-    }
-
-    .detalhe-status {
-        margin: 0 0 22px;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .detalhe-acoes {
-        display: flex;
-        align-items: stretch;
-        gap: 12px;
-        width: 100%;
-    }
-
-    .detalhe-acoes .btn-carrinho {
-        flex: 1;
-        width: auto;
-        margin-top: 0;
-    }
-
-    .detalhe-acoes .form-favorito,
-    .detalhe-acoes .btn-favorito {
-        flex-shrink: 0;
-    }
-
-    @media (max-width: 768px) {
-        .detalhe-card {
-            grid-template-columns: 1fr;
-            gap: 24px;
-            padding: 20px;
-        }
-    }
-</style>
+<link rel="stylesheet" href="{% static 'style/produto_detalhes.css' %}">
 {% endblock %}
 
 {% block conteudo %}
@@ -165,15 +53,24 @@
             <div class="acoes-card detalhe-acoes">
 
                 {% if produto.disponivel %}
-                    <a href="{% url 'adicionar_produto' produto.id %}" class="btn-outline btn-carrinho">
-                        Adicionar ao carrinho
-                    </a>
+                    {% if user.is_authenticated %}
+                        <form method="POST" action="{% url 'adicionar_produto' produto.id %}" class="form-carrinho" data-ajax="carrinho">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-outline btn-carrinho">
+                                Adicionar ao carrinho
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn-outline btn-carrinho">
+                            Adicionar ao carrinho
+                        </a>
+                    {% endif %}
                 {% else %}
                     <span class="btn-outline btn-carrinho">Indisponível</span>
                 {% endif %}
 
                 {% if user.is_authenticated %}
-                    <form method="POST" action="{% url 'alternar_favorito' produto.id %}" class="form-favorito">
+                    <form method="POST" action="{% url 'alternar_favorito' produto.id %}" class="form-favorito" data-ajax="favorito">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{{ request.get_full_path }}">
                         <button
@@ -198,4 +95,8 @@
 
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/acoes.js' %}"></script>
 {% endblock %}

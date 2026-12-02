@@ -1,9 +1,27 @@
-/* ===== LINHA DE AÇÕES: carrinho + coração lado a lado ===== */
-.acoes-card { display: flex; align-items: stretch; gap: 10px; margin-top: auto; }
-.acoes-card .btn-carrinho,
-.acoes-card .btn-favorito-carrinho { flex: 1; width: auto; margin-top: 0; }
+.acoes-card {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: auto;
+}
 
-.form-favorito { display: flex; margin: 0; }
+.acoes-card .btn-carrinho,
+.acoes-card .btn-favorito-carrinho {
+    flex: 1;
+    width: auto;
+    margin-top: 0;
+}
+
+.form-favorito {
+    display: flex;
+    margin: 0;
+}
+
+/* "Adicionar ao carrinho" agora é um formulário (envia sem recarregar a página) */
+.form-carrinho { display: flex; flex: 1; margin: 0; }
+.form-carrinho .btn-carrinho,
+.form-carrinho .btn-favorito-carrinho { flex: 1; width: 100%; margin-top: 0; font-family: inherit; }
+.form-carrinho button:disabled { opacity: .7; cursor: wait; }
 
 .btn-favorito {
     display: inline-flex; align-items: center; justify-content: center;
@@ -28,26 +46,34 @@
 .btn-favorito-texto:hover { color: #e53935; border-color: #e53935; transform: translateY(-2px); }
 .btn-favorito-texto.ativo { color: #e53935; border-color: #e53935; }
 
-/* ===== PÁGINA MEUS FAVORITOS ===== */
 .favoritos { width: 100%; max-width: 1000px; margin: 0 auto; }
 .favoritos-cabecalho { margin-bottom: 30px; }
 .favoritos-cabecalho h1 { margin-bottom: 8px; font-size: 32px; }
 .favoritos-cabecalho p { color: var(--muted); }
 
+/* Cada favorito segue o mesmo desenho do item do carrinho: miniatura quadrada à esquerda */
 .favoritos-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 24px;
+    grid-template-columns: 1fr;
+    gap: 20px;
 }
+
 .favorito-card {
-    display: flex; flex-direction: column; gap: 14px; padding: 18px;
+    display: grid;
+    grid-template-columns: 120px minmax(160px, 1fr) minmax(220px, 280px);
+    align-items: center;
+    gap: 10px 25px;
+    min-height: 160px;
+    padding: 20px;
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 15px; box-shadow: 0 4px 15px rgba(0, 0, 0, .06);
 }
+
 .favorito-imagem img {
-    display: block; width: 100%; height: 170px;
-    object-fit: cover; border-radius: 10px;
+    display: block; width: 120px; height: 120px;
+    object-fit: cover; border-radius: 12px;
 }
+.favorito-card .acoes-card { margin-top: 0; }
 .favorito-categoria { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
 .favorito-info h2 { margin: 4px 0 6px; font-size: 18px; }
 .favorito-preco { font-size: 16px; font-weight: 700; }
@@ -71,6 +97,13 @@
 .sem-favoritos p { margin-bottom: 20px; color: var(--muted); }
 .sem-favoritos .btn-favorito-carrinho { display: inline-flex; }
 
-@media (max-width: 600px) {
-    .favoritos-grid { grid-template-columns: 1fr; }
+@media (max-width: 760px) {
+    .favorito-card { grid-template-columns: 100px 1fr; }
+    .favorito-card .acoes-card { grid-column: 1 / -1; }
+    .favorito-imagem img { width: 100px; height: 100px; }
+}
+
+@media (max-width: 480px) {
+    .favorito-card { grid-template-columns: 1fr; }
+    .favorito-imagem img { width: 100%; height: 220px; }
 }

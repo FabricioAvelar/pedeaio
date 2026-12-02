@@ -4,8 +4,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import Sum
 from django.http import JsonResponse
 from django.urls import reverse
+from apps.core.ajax import eh_ajax, login_required_ajax
 from .pix import gerar_codigo_pix
 from apps.cupons.services import (
     SESSION_KEY as CUPOM_SESSION_KEY, CupomInvalido, cupom_da_sessao, validar_cupom,
@@ -17,15 +19,30 @@ from .models import Carrinho, ItemCarrinho, Pedido, ItemPedido, HistoricoStatus
 from .forms import PagamentoForm
 
 
-@login_required
+@login_required_ajax
 def adicionar_produto(request, produto_id):
+    # Adicionar muda dados, então só vale por POST. Um GET (por exemplo, depois do
+    # login) apenas volta para o catálogo, sem mexer no carrinho.
+
+    # Metódo AJAX: permite enviar e receber dados de um servidor em segundo plano
+    # atualizando apenas partes de uma página sem recarregá-la inteira
+
+    
+    if request.method != 'POST':
+        return redirect('produtos')
+
     produto = get_object_or_404(
         Produto,
         id=produto_id
     )
 
     if not produto.disponivel:
-        messages.error(request, 'Este produto está indisponível no momento.')
+        mensagem = 'Este produto está indisponível no momento.'
+
+        if eh_ajax(request):
+            return JsonResponse({'ok': False, 'mensagem': mensagem, 'tipo': 'error'}, status=400)
+
+        messages.error(request, mensagem)
         return redirect(request.META.get('HTTP_REFERER', 'produtos'))
 
     carrinho, criado = Carrinho.objects.get_or_create(
@@ -41,12 +58,32 @@ def adicionar_produto(request, produto_id):
         item.quantidade += 1
         item.save()
 
+    mensagem = f'"{produto.nome}" foi para o carrinho.'
+
+    if eh_ajax(request):
+        total = (
+            ItemCarrinho.objects
+            .filter(carrinho=carrinho)
+            .aggregate(total=Sum('quantidade'))['total']
+        ) or 0
+
+        return JsonResponse({
+            'ok': True,
+            'mensagem': mensagem,
+            'tipo': 'success',
+            'quantidade_item': item.quantidade,
+            'total_itens': total,
+        })
+
+    messages.success(request, mensagem)
+
     return redirect(
         request.META.get(
             'HTTP_REFERER',
             'produtos'
         )
     )
+
 
 @login_required
 def carrinhocompras(request):

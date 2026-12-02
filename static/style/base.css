@@ -433,3 +433,58 @@ h2 > i.bi,
 h3 > i.bi {
     margin-right: 8px;
 }
+
+
+/* MENSAGEM "INFO" E ENTRADA SUAVE */
+
+.message {
+    animation: fadeIn .25s ease;
+}
+
+.message.info {
+    color: #0d47a1;
+    background-color: #e3f2fd;
+    border-color: #90caf9;
+}
+
+
+/* ANIMAÇÃO DE ENTRADA DAS PÁGINAS */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animar-entrada,
+.conteudo,
+.conteudo-admin,
+.endereco-container,
+.finalizar-pedido,
+.sucesso,
+.cart,
+.detalhe-produto,
+.entregas-secao {
+    animation: fadeInUp 1.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animar-entrada,
+    .conteudo,
+    .conteudo-admin,
+    .endereco-container,
+    .finalizar-pedido,
+    .sucesso,
+    .cart,
+    .detalhe-produto,
+    .entregas-secao,
+    .message {
+        animation: none;
+    }
+}

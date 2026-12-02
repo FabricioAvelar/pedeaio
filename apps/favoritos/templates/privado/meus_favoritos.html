@@ -61,14 +61,17 @@ Meus Favoritos
                                 <div class="acoes-card">
 
                                     {% if produto.disponivel %}
-                                        <a href="{% url 'adicionar_produto' produto.id %}" class="btn-favorito-carrinho">
-                                            Adicionar ao carrinho
-                                        </a>
+                                        <form method="POST" action="{% url 'adicionar_produto' produto.id %}" class="form-carrinho" data-ajax="carrinho">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-favorito-carrinho">
+                                                Adicionar ao carrinho
+                                            </button>
+                                        </form>
                                     {% else %}
                                         <span class="btn-favorito-carrinho indisponivel">Indisponível</span>
                                     {% endif %}
 
-                                    <form method="POST" action="{% url 'alternar_favorito' produto.id %}" class="form-favorito">
+                                    <form method="POST" action="{% url 'alternar_favorito' produto.id %}" class="form-favorito" data-ajax="favorito" data-remover-card>
                                         {% csrf_token %}
                                         <input type="hidden" name="next" value="{% url 'meus_favoritos' %}">
                                         <button type="submit" class="btn-favorito ativo" title="Remover dos favoritos">
@@ -99,4 +102,8 @@ Meus Favoritos
     </main>
 </div>
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/acoes.js' %}"></script>
 {% endblock %}

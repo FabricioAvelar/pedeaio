@@ -124,15 +124,24 @@ Produtos
                                 <div class="acoes-card">
 
                                     {% if produto.disponivel %}
-                                        <a href="{% url 'adicionar_produto' produto.id %}" class="btn-outline btn-carrinho">
-                                            Adicionar ao carrinho
-                                        </a>
+                                        {% if user.is_authenticated %}
+                                            <form method="POST" action="{% url 'adicionar_produto' produto.id %}" class="form-carrinho" data-ajax="carrinho">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn-outline btn-carrinho">
+                                                    Adicionar ao carrinho
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <a href="{% url 'login' %}" class="btn-outline btn-carrinho">
+                                                Adicionar ao carrinho
+                                            </a>
+                                        {% endif %}
                                     {% else %}
                                         <span class="btn-outline btn-carrinho">Indisponível</span>
                                     {% endif %}
 
                                     {% if user.is_authenticated %}
-                                        <form method="POST" action="{% url 'alternar_favorito' produto.id %}" class="form-favorito">
+                                        <form method="POST" action="{% url 'alternar_favorito' produto.id %}" class="form-favorito" data-ajax="favorito">
                                             {% csrf_token %}
                                             <input type="hidden" name="next" value="{{ request.get_full_path }}">
                                             <button
@@ -173,4 +182,8 @@ Produtos
 
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/acoes.js' %}"></script>
 {% endblock %}
