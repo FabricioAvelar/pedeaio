@@ -1,3 +1,5 @@
+/* PÁGINA DE DETALHE DO PRODUTO */
+/* CARTÃO */
 .detalhe-produto {
     width: 100%;
     max-width: 1000px;
@@ -7,19 +9,32 @@
     box-sizing: border-box;
 }
 
+/* BOTÃO VOLTAR */
 .detalhe-voltar {
-    display: inline-block;
+    display: inline-flex;
     margin-bottom: 20px;
-    color: var(--muted, #666);
+    color: var(--text, #292e2b);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
+    transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px 9px 12px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #d8dbe2);
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
 }
 
 .detalhe-voltar:hover {
     color: #FF6B0F;
+    background: rgba(255, 107, 15, .06);
+    border-color: #FF6B0F;
+    box-shadow: 0 4px 12px rgba(255, 107, 15, .15);
 }
 
+/* CARTÃO */
 .detalhe-card {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -32,15 +47,7 @@
     box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
 }
 
-.detalhe-imagem img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: 10px;
-}
-
+/* INFORMAÇÕES */
 .detalhe-info {
     display: flex;
     flex-direction: column;
@@ -59,31 +66,37 @@
 }
 
 .detalhe-info h1 {
-    margin: 0 0 8px;
+    margin-bottom: 8px;
     font-size: 30px;
     line-height: 1.2;
+    margin: 0 0 8px;
 }
 
 .detalhe-preco {
-    margin: 0 0 18px;
+    margin-bottom: 18px;
     color: #FF6B0F;
     font-size: 26px;
     font-weight: 700;
+    margin: 0 0 18px;
 }
 
 .detalhe-descricao {
-    margin: 0 0 18px;
+    margin-bottom: 18px;
     color: var(--muted, #666);
     font-size: 15px;
     line-height: 1.7;
+    margin: 0 0 18px;
 }
 
 .detalhe-status {
-    margin: 0 0 22px;
+    margin-bottom: 22px;
+    color: var(--text);
     font-size: 14px;
     font-weight: 600;
+    margin: 0 0 22px;
 }
 
+/* AÇÕES */
 .detalhe-acoes {
     display: flex;
     align-items: stretch;
@@ -102,6 +115,23 @@
     flex-shrink: 0;
 }
 
+/* BOTÃO VOLTAR */
+.detalhe-voltar i {
+    font-size: 16px;
+    line-height: 1;
+    transition: transform .2s ease;
+}
+
+.detalhe-voltar:hover i {
+    transform: translateX(-3px);
+}
+
+.detalhe-voltar:focus-visible {
+    outline: 2px solid #FF6B0F;
+    outline-offset: 2px;
+}
+
+/* RESPONSIVO */
 @media (max-width: 768px) {
     .detalhe-card {
         grid-template-columns: 1fr;

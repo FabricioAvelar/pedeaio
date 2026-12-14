@@ -6,6 +6,7 @@
 {% endblock %}
 
 {% block estilo %}
+<link rel="stylesheet" href="{% static 'style/catalogo.css' %}">
 <link rel="stylesheet" href="{% static 'style/produtos.css' %}">
 <link rel="stylesheet" href="{% static 'style/favoritos.css' %}">
 <link rel="stylesheet" href="{% static 'style/produto_detalhes.css' %}">
@@ -16,17 +17,19 @@
 <section class="detalhe-produto">
 
     <a href="{% url 'produtos' %}" class="detalhe-voltar">
-        ← Voltar para produtos
+        <i class="bi bi-arrow-left"></i>
+        <span>Voltar ao catálogo</span>
     </a>
 
     <div class="detalhe-card">
 
-        <div class="detalhe-imagem">
+        <div class="detalhe-imagem moldura-produto">
             {% if produto.imagem %}
                 <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
             {% else %}
                 <img
                     src="{% static 'imgs/sem-imagem.png' %}"
+                    class="sem-imagem"
                     alt="Sem imagem disponível para {{ produto.nome }}"
                 >
             {% endif %}
@@ -52,40 +55,7 @@
 
             <div class="acoes-card detalhe-acoes">
 
-                {% if produto.disponivel %}
-                    {% if user.is_authenticated %}
-                        <form method="POST" action="{% url 'adicionar_produto' produto.id %}" class="form-carrinho" data-ajax="carrinho">
-                            {% csrf_token %}
-                            <button type="submit" class="btn-outline btn-carrinho">
-                                Adicionar ao carrinho
-                            </button>
-                        </form>
-                    {% else %}
-                        <a href="{% url 'login' %}" class="btn-outline btn-carrinho">
-                            Adicionar ao carrinho
-                        </a>
-                    {% endif %}
-                {% else %}
-                    <span class="btn-outline btn-carrinho">Indisponível</span>
-                {% endif %}
-
-                {% if user.is_authenticated %}
-                    <form method="POST" action="{% url 'alternar_favorito' produto.id %}" class="form-favorito" data-ajax="favorito">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                        <button
-                            type="submit"
-                            class="btn-favorito {% if favorito %}ativo{% endif %}"
-                            title="{% if favorito %}Remover dos favoritos{% else %}Adicionar aos favoritos{% endif %}"
-                        >
-                            <i class="bi {% if favorito %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
-                        </button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn-favorito" title="Entre para favoritar">
-                        <i class="bi bi-heart"></i>
-                    </a>
-                {% endif %}
+                {% include 'partials/acoes_produto.html' %}
 
             </div>
 

@@ -1,4 +1,7 @@
+from django.core.files.base import ContentFile
 from django.db import models
+
+from .imagens import otimizar_imagem
 
 
 class Categoria(models.Model):
@@ -21,6 +24,17 @@ class Produto(models.Model):
 
     imagem = models.ImageField(upload_to='produtos/', blank=True)
     disponivel = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        # Foto nova enviada: reduz o tamanho (sem cortar) antes de guardar
+        if self.imagem and not self.imagem._committed:
+            resultado = otimizar_imagem(self.imagem.file, self.imagem.name)
+
+            if resultado:
+                conteudo, nome = resultado
+                self.imagem.save(nome, ContentFile(conteudo), save=False)
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.nome

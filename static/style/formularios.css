@@ -1,0 +1,54 @@
+/* ESTILOS COMPARTILHADOS DOS FORMULÁRIOS */
+
+.form-item label {
+    margin-bottom: 8px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-item input:hover {
+    border-color: #b9bec7;
+}
+
+.form-item input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255, 107, 15, .1);
+}
+
+.btn-cancelar {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--btn-border);
+}
+
+.btn-cancelar:hover {
+    background: #FF6B0F;
+    color: #fff;
+    border-color: #FF6B0F;
+    transform: translateY(-2px);
+}
+
+.btn-salvar {
+    background: #FF6B0F;
+    color: #fff;
+    border: 1px solid #FF6B0F;
+}
+
+.btn-salvar:hover {
+    background: #D94F00;
+    color: #fff;
+    border-color: #D94F00;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .form-acoes {
+        flex-direction: column-reverse;
+    }
+
+    .btn-cancelar,
+    .btn-salvar {
+        width: 100%;
+    }
+}

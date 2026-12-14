@@ -370,13 +370,6 @@
     transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
 }
 
-.btn-salvar:hover {
-    background: #D94F00;
-    color: #fff;
-    border-color: #D94F00;
-    transform: translateY(-2px);
-}
-
 /* RESPONSIVO */
 @media (max-width: 1200px) {
     .pagina-produtos-admin {

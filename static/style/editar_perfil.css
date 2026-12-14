@@ -1,6 +1,4 @@
-/* ========================================
-   EDIÇÃO DO PERFIL
-======================================== */
+/* EDIÇÃO DO PERFIL */
 
 .editar-perfil {
     width: 100%;
@@ -8,10 +6,7 @@
     margin: 0 auto;
 }
 
-
-/* ========================================
-   CABEÇALHO
-======================================== */
+/* CABEÇALHO */
 
 .editar-cabecalho {
     margin-bottom: 25px;
@@ -27,10 +22,7 @@
     color: var(--muted);
 }
 
-
-/* ========================================
-   FORMULÁRIO
-======================================== */
+/* FORMULÁRIO */
 
 .editar-form {
     padding: 30px;
@@ -52,17 +44,7 @@
     margin-bottom: 22px;
 }
 
-.form-item label {
-    margin-bottom: 8px;
-    color: var(--text);
-    font-size: 14px;
-    font-weight: 600;
-}
-
-
-/* ========================================
-   CAMPOS
-======================================== */
+/* CAMPOS */
 
 .form-item input {
     width: 100%;
@@ -76,19 +58,7 @@
     transition: border-color .2s ease, box-shadow .2s ease;
 }
 
-.form-item input:hover {
-    border-color: #b9bec7;
-}
-
-.form-item input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(255, 107, 15, .1);
-}
-
-
-/* ========================================
-   CPF BLOQUEADO
-======================================== */
+/* CPF BLOQUEADO */
 
 .campo-bloqueado {
     padding: 12px 14px;
@@ -104,10 +74,7 @@
     font-size: 12px;
 }
 
-
-/* ========================================
-   ERROS
-======================================== */
+/* ERROS */
 
 .errorlist {
     margin-top: 7px;
@@ -126,10 +93,7 @@
     border-radius: 8px;
 }
 
-
-/* ========================================
-   AÇÕES
-======================================== */
+/* AÇÕES */
 
 .form-acoes {
     display: flex;
@@ -151,46 +115,7 @@
     transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
 }
 
-
-/* ========================================
-   BOTÃO CANCELAR
-======================================== */
-
-.btn-cancelar {
-    background: #fff;
-    color: var(--text);
-    border: 1px solid var(--btn-border);
-}
-
-.btn-cancelar:hover {
-    background: #FF6B0F;
-    color: #fff;
-    border-color: #FF6B0F;
-    transform: translateY(-2px);
-}
-
-
-/* ========================================
-   BOTÃO SALVAR
-======================================== */
-
-.btn-salvar {
-    background: #FF6B0F;
-    color: #fff;
-    border: 1px solid #FF6B0F;
-}
-
-.btn-salvar:hover {
-    background: #D94F00;
-    color: #fff;
-    border-color: #D94F00;
-    transform: translateY(-2px);
-}
-
-
-/* ========================================
-   RESPONSIVIDADE
-======================================== */
+/* RESPONSIVIDADE */
 
 @media (max-width: 768px) {
     .container {
@@ -203,10 +128,6 @@
         border-bottom: 1px solid var(--border);
     }
 
-    .conteudo {
-        padding: 20px;
-    }
-
     .editar-form {
         padding: 25px;
     }
@@ -216,12 +137,4 @@
         gap: 0;
     }
 
-    .form-acoes {
-        flex-direction: column-reverse;
-    }
-
-    .btn-cancelar,
-    .btn-salvar {
-        width: 100%;
-    }
 }

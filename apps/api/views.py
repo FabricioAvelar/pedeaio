@@ -12,6 +12,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 
 
 from apps.pedidos.models import Carrinho, ItemCarrinho, Pedido, ItemPedido, HistoricoStatus
+from apps.pedidos.taxas import TAXAS_ENTREGA
 from apps.entregas.models import Entrega
 from apps.usuarios.models import Usuario, Endereco
 from apps.produtos.models import Categoria, Produto
@@ -377,14 +378,7 @@ def pedidos(request):
         usuario=request.user
     )
 
-    taxas_entrega = {
-        'Canguaretama': Decimal('5.00'),
-        'Barra do Cunhaú': Decimal('7.00'),
-        'Goianinha': Decimal('8.00'),
-        'Natal': Decimal('15.00'),
-    }
-
-    taxa_entrega = taxas_entrega.get(endereco.cidade)
+    taxa_entrega = TAXAS_ENTREGA.get(endereco.cidade)
 
     if taxa_entrega is None:
         return Response(

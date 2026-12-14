@@ -1,0 +1,64 @@
+/* REGRAS COMPARTILHADAS ENTRE A HOME E O CATÁLOGO */
+
+.subheading {
+    margin-bottom: 30px;
+    color: var(--muted);
+}
+
+.feature p {
+    margin-bottom: 15px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.btn-carrinho:hover {
+    background: #FF6B0F;
+    color: #fff;
+    border-color: #FF6B0F;
+    transform: translateY(-2px);
+}
+
+.busca-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    text-align: left;
+}
+
+.busca-campo label {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.busca-produto {
+    flex: 1;
+}
+
+.busca-categoria {
+    width: 220px;
+}
+
+.busca input:focus,
+.busca select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 107, 15, .1);
+}
+
+.sem-produtos h2 {
+    margin-bottom: 8px;
+    font-size: 21px;
+}
+
+.sem-produtos p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+@media (max-width: 700px) {
+    .busca {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

@@ -9,6 +9,7 @@ from django.http import JsonResponse
 from django.urls import reverse
 from apps.core.ajax import eh_ajax, login_required_ajax
 from .pix import gerar_codigo_pix
+from .taxas import TAXAS_ENTREGA
 from apps.cupons.services import (
     SESSION_KEY as CUPOM_SESSION_KEY, CupomInvalido, cupom_da_sessao, validar_cupom,
 )
@@ -185,18 +186,11 @@ def finalizar_pedido(request):
         messages.info(request, 'Cadastre um endereço para continuar.')
         return redirect(reverse('endereco_cadastrar') + '?origem=carrinho')
 
-    taxas_entrega = {
-        'Canguaretama': Decimal('5.00'),
-        'Barra do Cunhaú': Decimal('7.00'),
-        'Goianinha': Decimal('8.00'),
-        'Natal': Decimal('15.00'),
-    }
-
     subtotal = sum(item.subtotal for item in itens)
 
     # taxa de cada endereço, só para exibir no HTML
     for endereco in enderecos:
-        endereco.frete = taxas_entrega.get(endereco.cidade)
+        endereco.frete = TAXAS_ENTREGA.get(endereco.cidade)
 
     if request.method == 'POST':
         endereco_id = request.POST.get('endereco')
@@ -209,7 +203,7 @@ def finalizar_pedido(request):
             Endereco, id=endereco_id, usuario=request.user
         )
 
-        taxa_entrega = taxas_entrega.get(endereco.cidade)
+        taxa_entrega = TAXAS_ENTREGA.get(endereco.cidade)
 
         if taxa_entrega is None:
             messages.error(request, 'Não realizamos entregas para esta cidade.')
