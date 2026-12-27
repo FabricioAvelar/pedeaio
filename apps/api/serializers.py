@@ -19,12 +19,7 @@ class UsuarioSerializer(serializers.ModelSerializer):
 
 
 class UsuarioCadastroSerializer(serializers.ModelSerializer):
-    email = serializers.EmailField(
-        validators=[UniqueValidator(
-            queryset=Usuario.objects.all(),
-            message='Já existe um usuário com este e-mail.'
-        )]
-    )
+    email = serializers.EmailField()
     # Aceita com ou sem pontuação; o valor salvo tem só os 11 números
     cpf = serializers.CharField(max_length=14)
     password = serializers.CharField(write_only=True)
@@ -36,6 +31,14 @@ class UsuarioCadastroSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'first_name': {'required': True, 'allow_blank': False},
         }
+
+    def validate_email(self, valor):
+        email = valor.strip().lower()
+
+        if Usuario.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError('Já existe um usuário com este e-mail.')
+
+        return email
 
     def validate_cpf(self, valor):
         cpf = normalizar_cpf(valor)

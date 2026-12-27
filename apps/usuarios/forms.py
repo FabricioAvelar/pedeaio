@@ -23,6 +23,15 @@ class UsuarioEditarForm(ModelForm):
         )
     )
 
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip().lower()
+
+        outros = Usuario.objects.filter(email__iexact=email).exclude(pk=self.instance.pk)
+        if outros.exists():
+            raise forms.ValidationError('Já existe um usuário com este e-mail.')
+
+        return email
+
     class Meta:
         model = Usuario
 

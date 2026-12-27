@@ -16,5 +16,13 @@ class CadastroForm(UserCreationForm):
             'nascimento'
         ]
 
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip().lower()
+
+        if Usuario.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('Já existe um usuário com este e-mail.')
+
+        return email
+
     def clean_cpf(self):
         return normalizar_cpf(self.cleaned_data['cpf'])

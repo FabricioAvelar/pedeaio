@@ -6,6 +6,8 @@ from django.core.cache import cache
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 
+from . import tentativas
+
 MAX_PEDIDOS_POR_HORA = 3
 
 
@@ -16,6 +18,8 @@ class NovaSenhaForm(SetPasswordForm):
         usuario = super().save(commit=commit)
 
         if commit:
+            tentativas.limpar(usuario.email)
+
             from rest_framework_simplejwt.token_blacklist.models import (
                 BlacklistedToken,
                 OutstandingToken,

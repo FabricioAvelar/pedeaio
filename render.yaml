@@ -25,3 +25,36 @@ services:
       
       - key: WEB_CONCURRENCY
         value: 4
+
+      # Preenchidas no painel do Render (se "sync: false" o valor nunca vai para o Git)
+      - key: ALLOWED_HOSTS
+        sync: false
+
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+
+      # E-mail da recuperação de senha (Resend: smtp.resend.com / usuário "resend" / senha = API key)
+      - key: EMAIL_HOST
+        sync: false
+
+      - key: EMAIL_HOST_USER
+        sync: false
+
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+
+      # Imagens dos produtos em armazenamento externo (sem isso elas somem a cada deploy no plano gratuito)
+      - key: S3_BUCKET_NAME
+        sync: false
+
+      - key: S3_ACCESS_KEY
+        sync: false
+
+      - key: S3_SECRET_KEY
+        sync: false
+
+      - key: S3_ENDPOINT_URL
+        sync: false
