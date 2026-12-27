@@ -1,7 +1,9 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block titulo %}Pedido #{{ pedido.id }}{% endblock %}
+{% block titulo %}
+Pedido #{{ pedido.id }}
+{% endblock %}
 
 {% block estilo %}
 <link rel="stylesheet" href="{% static 'style/dashboard.css' %}">
@@ -190,6 +192,21 @@
                                     {% endif %}
                                 </div>
                             </div>
+
+                            {% if pedido.reembolso == 'Pendente' %}
+                                <div class="pn-aviso">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                    <span>Pedido cancelado com o Pix já pago: devolva R$ {{ pedido.valor_total }} ao cliente.</span>
+                                </div>
+                                <form method="post" action="{% url 'painel_confirmar_reembolso' pedido.id %}">
+                                    {% csrf_token %}
+                                    <button class="pn-btn pn-btn-claro">
+                                        <i class="bi bi-check2-circle"></i>Marcar reembolso como feito
+                                    </button>
+                                </form>
+                            {% elif pedido.reembolso == 'Feito' %}
+                                <p class="pn-texto-vazio">Reembolso feito em {{ pedido.reembolso_em|date:"d/m/Y H:i" }}.</p>
+                            {% endif %}
 
                             {% if pedido.forma_pagamento == 'Pix' and not pedido.pago %}
                                 <form method="post" action="{% url 'painel_confirmar_pagamento' pedido.id %}">

@@ -1,6 +1,9 @@
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render
 
+from apps.core.exportacao import exportar as gerar_exportacao
+
+from . import relatorio
 from .services import cardapio, clientes, demanda, entregas
 
 
@@ -29,3 +32,8 @@ def dashboard(request):
         'graficos': graficos,
     }
     return render(request, 'privado/sad_dashboard.html', context)
+
+
+@staff_member_required(login_url='login')
+def exportar(request, formato):
+    return gerar_exportacao(formato, 'Relatório SAD – Apoio à decisão do PedeAió', relatorio.secoes(), 'relatorio-sad')

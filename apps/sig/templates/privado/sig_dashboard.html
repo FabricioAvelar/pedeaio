@@ -1,7 +1,9 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block titulo %}SIG{% endblock %}
+{% block titulo %}
+SIG
+{% endblock %}
 
 {% block estilo %}
 <link rel="stylesheet" href="{% static 'style/dashboard.css' %}">
@@ -17,6 +19,10 @@
             <div class="dashboard-cabecalho">
                 <h1>SIG – Indicadores</h1>
                 <p>Indicadores quantitativos do PedeAió.</p>
+                <div class="exportar-relatorio">
+                    <a class="btn-exportar" href="{% url 'sig_exportar' 'csv' %}">Exportar CSV</a>
+                    <a class="btn-exportar" href="{% url 'sig_exportar' 'pdf' %}">Exportar PDF</a>
+                </div>
             </div>
 
             <div class="dashboard-cards">

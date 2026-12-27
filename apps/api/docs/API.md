@@ -100,6 +100,7 @@ A API também aceita a sessão do navegador (quem está logado no site consegue 
 | DELETE | `/carrinho_remover/{item_id}/` | Remove um item do carrinho |
 | GET | `/pedidos/`  | Lista os pedidos do usuário |
 | POST | `/pedidos/` | Cria um pedido a partir do carrinho |
+| POST | `/pedido_cancelar/{id}/` | O cliente cancela o próprio pedido (só enquanto Pendente) |
 | GET | `/entregas/` | Lista entregas disponíveis e as suas |
 | POST | `/entregas/{pedido_id}/aceitar/` | Aceita uma entrega |
 | POST | `/entregas/{pedido_id}/concluir/` | Conclui uma entrega |
@@ -433,7 +434,7 @@ Parâmetros opcionais na URL:
 | `categoria` | Filtra pelo id da categoria | `?categoria=2` |
 
 Podem ser combinados: `/produtos/?buscar=queijo&categoria=2`.
-**Resposta — 200 OK:** lista de produtos em ordem alfabética.
+**Resposta — 200 OK:** lista de produtos em ordem alfabética. Aceita paginação opcional (veja a seção 12).
 
 ### `GET /produto_detalhes/{id}/` — Detalhes 
 **200 OK** com o produto, ou **404** se não existir.
@@ -579,9 +580,13 @@ Todas as rotas exigem login.
   "pago": false,
   "pago_em": null,
   "troco_para": null,
+  "reembolso": "",
+  "cliente_pode_cancelar": true,
   "criado_em": "2026-11-25T22:15:29-03:00"
 }
 ```
+
+`reembolso` fica vazio na maioria dos pedidos. Vira `"Pendente"` quando um pedido pago por Pix é cancelado (a loja ainda precisa devolver o valor) e `"Feito"` depois que o administrador confirma a devolução. `cliente_pode_cancelar` é `true` enquanto o status for Pendente.
 
 Como o valor é calculado: `valor_total = subtotal - desconto + taxa_entrega`.
 
@@ -600,7 +605,14 @@ Como o valor é calculado: `valor_total = subtotal - desconto + taxa_entrega`.
 `Pix`, `Cartão` (na entrega) e `Dinheiro` (na entrega). No momento, a forma de pagamento é escolhida pelo site, e não por esta API, então pedidos criados pela API ficam com `forma_pagamento` vazio.
 
 ### `GET /pedidos/` — Listar meus pedidos
-Retorna os pedidos do usuário logado, do mais recente para o mais antigo. **200 OK**.
+Retorna os pedidos do usuário logado, do mais recente para o mais antigo. **200 OK**. Aceita paginação opcional (veja a seção 12).
+
+### `POST /pedido_cancelar/{id}/` — Cancelar meu pedido
+Sem corpo. Só funciona para pedidos do próprio usuário com status **Pendente**; depois que a cozinha começa o preparo, o cancelamento é feito pela loja.
+
+- **200 OK:** o pedido atualizado (`status: "Cancelado"`). Se era Pix já pago, vem com `reembolso: "Pendente"`.
+- **400:** o pedido já saiu do status Pendente (inclusive se mudou no mesmo instante, por outra pessoa).
+- **404:** pedido inexistente ou de outro usuário.
 
 ### `POST /pedidos/` — Criar pedido a partir do carrinho
 
@@ -712,6 +724,15 @@ Não precisa de corpo. O pedido muda para **Entregue**, é marcado como **pago**
 | 404 | Recurso não encontrado |
 | 409 | Conflito (ex.: item vinculado a pedidos) |
 | 429 | Muitas requisições |
+
+### Paginação opcional
+`GET /produtos/`, `GET /pedidos/` e `GET /entregas/` devolvem a lista completa, como antes. Para receber em páginas, envie `?page=` e/ou `?por_pagina=` (padrão 20, máximo 100):
+
+```json
+{ "count": 25, "next": "http://.../pedidos/?page=2", "previous": null, "results": [ ... ] }
+```
+
+`GET /clientes/` e `GET /clientes/historico/` já são sempre paginados.
 
 ### Formato dos erros
 

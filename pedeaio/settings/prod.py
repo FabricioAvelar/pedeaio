@@ -51,4 +51,6 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
-SECURE_HSTS_SECONDS = 3600
+# 1 ano. Depois que o HTTPS estiver estavel, avalie SECURE_HSTS_INCLUDE_SUBDOMAINS;
+# nao ative PRELOAD em dominio *.onrender.com (a lista de preload exige dominio proprio)
+SECURE_HSTS_SECONDS = 31536000

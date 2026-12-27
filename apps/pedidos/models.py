@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 from apps.usuarios.models import Usuario, Endereco
@@ -85,6 +85,19 @@ class Pedido(models.Model):
         related_name='entregas', limit_choices_to={'is_entregador': True},
     )
 
+    # Pix já pago e pedido cancelado: o dinheiro precisa voltar para o cliente
+    REEMBOLSO_PENDENTE = 'Pendente'
+    REEMBOLSO_FEITO = 'Feito'
+    REEMBOLSO_CHOICES = [
+        ('', 'Não se aplica'),
+        (REEMBOLSO_PENDENTE, 'Pendente'),
+        (REEMBOLSO_FEITO, 'Feito'),
+    ]
+    reembolso = models.CharField(
+        max_length=10, choices=REEMBOLSO_CHOICES, blank=True, default=''
+    )
+    reembolso_em = models.DateTimeField(null=True, blank=True)
+
     @property
     def subtotal(self):
         return self.valor_total - self.taxa_entrega + self.desconto
@@ -100,16 +113,47 @@ class Pedido(models.Model):
             for i, nome in enumerate(self.ETAPAS)
         ]
 
+    @property
+    def cliente_pode_cancelar(self):
+        """O cliente só cancela enquanto a cozinha ainda não começou."""
+        return self.status == 'Pendente'
+
+    @transaction.atomic
     def mudar_status(self, novo_status, usuario=None):
         if novo_status not in self.TRANSICOES.get(self.status, []):
             raise ValueError(
                 f'Não é possível ir de {self.status} para {novo_status}.'
             )
-        self.status = novo_status
-        self.save(update_fields=['status'])
+
+        # UPDATE condicionado ao status que esta cópia viu: se outra pessoa mudou
+        # o pedido nesse meio tempo (dois cliques, duas abas), nada é gravado.
+        alteracoes = {'status': novo_status}
+        if novo_status == 'Cancelado' and self.pago and self.forma_pagamento == 'Pix':
+            alteracoes['reembolso'] = self.REEMBOLSO_PENDENTE
+
+        atualizados = Pedido.objects.filter(
+            pk=self.pk, status=self.status
+        ).update(**alteracoes)
+
+        if not atualizados:
+            self.refresh_from_db(fields=['status'])
+            raise ValueError(
+                f'O pedido já mudou para "{self.status}". Atualize a página.'
+            )
+
+        for campo, valor in alteracoes.items():
+            setattr(self, campo, valor)
+
         HistoricoStatus.objects.create(
             pedido=self, status=novo_status, alterado_por=usuario
         )
+
+    def marcar_reembolso_feito(self):
+        if self.reembolso != self.REEMBOLSO_PENDENTE:
+            raise ValueError('Este pedido não tem reembolso pendente.')
+        self.reembolso = self.REEMBOLSO_FEITO
+        self.reembolso_em = timezone.now()
+        self.save(update_fields=['reembolso', 'reembolso_em'])
 
     def marcar_como_pago(self):
         self.pago = True

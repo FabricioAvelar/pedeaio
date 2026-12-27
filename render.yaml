@@ -24,7 +24,7 @@ services:
         generateValue: true
       
       - key: WEB_CONCURRENCY
-        value: 4
+        value: 2
 
       # Preenchidas no painel do Render (se "sync: false" o valor nunca vai para o Git)
       - key: ALLOWED_HOSTS
@@ -58,3 +58,4 @@ services:
 
       - key: S3_ENDPOINT_URL
         sync: false
+

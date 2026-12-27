@@ -431,6 +431,45 @@
 }
 
 
+/* CANCELAR PEDIDO E REEMBOLSO */
+
+.pedido-form-cancelar {
+    margin-top: 12px;
+}
+
+.pedido-btn-cancelar {
+    width: 100%;
+    padding: 11px;
+    background: #fff;
+    color: #b00020;
+    border: 1px solid #b00020;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.pedido-btn-cancelar:hover {
+    background: #b00020;
+    color: #fff;
+}
+
+.pedido-reembolso {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.pedido-reembolso.pendente {
+    color: #8a6100;
+}
+
+.pedido-reembolso.feito {
+    color: #1b7a34;
+}
+
+
 /* ========================================
    RESUMO FINANCEIRO
 ======================================== */

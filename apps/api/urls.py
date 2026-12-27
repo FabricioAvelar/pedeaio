@@ -37,6 +37,7 @@ urlpatterns = [
     path('produto_detalhes/<int:id>/', produto_detalhes, name='api_produto_detalhes'),
     path('produto_atualizar/<int:id>/', produto_atualizar, name='api_produto_atualizar'),
     path('produto_deletar/<int:id>/', produto_deletar, name='api_produto_deletar'),
+    path('pedido_cancelar/<int:id>/', pedido_cancelar, name='api_pedido_cancelar'),
     path('produto_disponibilidade/<int:id>/', produto_disponibilidade, name='api_produto_disponibilidade'),
 
     # Carrinho

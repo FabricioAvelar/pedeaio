@@ -4,7 +4,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.db.models import ProtectedError, Q
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework.pagination import PageNumberPagination
 from django.shortcuts import render, get_object_or_404
 from django.db import transaction
@@ -33,7 +33,7 @@ from .serializers import (
     PedidoSerializer, EntregaSerializer,
     EsqueciSenhaSerializer, RedefinirSenhaSerializer, ClienteSerializer,
     AlterarPerfilSerializer, AlterarAtivoSerializer, HistoricoUsuarioSerializer,
-    DisponibilidadeSerializer,
+    DisponibilidadeSerializer, CarrinhoSerializer, CriarPedidoSerializer, DetalheSerializer,
 )
 
 
@@ -43,6 +43,7 @@ class LoginView(TokenObtainPairView):
     throttle_classes = [LoginRateThrottle]
 
 
+@extend_schema(request=UsuarioCadastroSerializer, responses={201: OpenApiResponse(description='Conta criada. Devolve os dados do usuário e os tokens refresh/access.'), 400: DetalheSerializer})
 @api_view(['POST'])
 @permission_classes([AllowAny])
 @throttle_classes([CadastroRateThrottle])
@@ -59,6 +60,8 @@ def cadastro(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(methods=['GET'], responses=UsuarioSerializer)
+@extend_schema(methods=['PUT', 'PATCH'], request=UsuarioSerializer, responses=UsuarioSerializer)
 @api_view(['GET', 'PUT', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def eu(request):
@@ -77,7 +80,29 @@ def eu(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+class PaginaPadrao(PageNumberPagination):
+    page_size = 20
+    page_size_query_param = 'por_pagina'
+    max_page_size = 100
+
+
+def responder_lista(request, lista, serializer_class, **kwargs):
+    """Lista completa, como sempre foi; com ?page= ou ?por_pagina= devolve paginado
+    ({count, next, previous, results}). Assim os clientes antigos não quebram."""
+    parametros = request.query_params
+    serializer_kwargs = {'many': True, 'context': {'request': request}, **kwargs}
+
+    if 'page' in parametros or 'por_pagina' in parametros:
+        paginador = PaginaPadrao()
+        pagina = paginador.paginate_queryset(lista, request)
+        return paginador.get_paginated_response(serializer_class(pagina, **serializer_kwargs).data)
+
+    return Response(serializer_class(lista, **serializer_kwargs).data)
+
+
 # Endereços
+@extend_schema(methods=['GET'], responses=EnderecoSerializer(many=True))
+@extend_schema(methods=['POST'], request=EnderecoSerializer, responses={201: EnderecoSerializer})
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
 def enderecos(request):
@@ -92,6 +117,7 @@ def enderecos(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(request=EnderecoSerializer, responses=EnderecoSerializer)
 @api_view(['PUT', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def endereco_atualizar(request, id):
@@ -108,6 +134,7 @@ def endereco_atualizar(request, id):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(request=None, responses={204: None, 409: DetalheSerializer})
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
 def endereco_deletar(request, id):
@@ -123,6 +150,8 @@ def endereco_deletar(request, id):
 
 
 # Categorias (leitura pública; escrita só is_staff)
+@extend_schema(methods=['GET'], responses=CategoriaSerializer(many=True))
+@extend_schema(methods=['POST'], request=CategoriaSerializer, responses={201: CategoriaSerializer})
 @api_view(['GET', 'POST'])
 @permission_classes([IsStaffOrReadOnly])
 def categorias(request):
@@ -137,6 +166,7 @@ def categorias(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(request=CategoriaSerializer, responses=CategoriaSerializer)
 @api_view(['PUT', 'PATCH'])
 @permission_classes([IsStaffOrReadOnly])
 def categoria_atualizar(request, id):
@@ -152,6 +182,7 @@ def categoria_atualizar(request, id):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(request=None, responses={204: None, 409: DetalheSerializer})
 @api_view(['DELETE'])
 @permission_classes([IsStaffOrReadOnly])
 def categoria_deletar(request, id):
@@ -167,6 +198,8 @@ def categoria_deletar(request, id):
 
 
 # Produtos (leitura pública; escrita só is_staff)
+@extend_schema(methods=['GET'], responses=ProdutoSerializer(many=True))
+@extend_schema(methods=['POST'], request=ProdutoSerializer, responses={201: ProdutoSerializer})
 @api_view(['GET', 'POST'])
 @permission_classes([IsStaffOrReadOnly])
 def produtos(request):
@@ -182,8 +215,7 @@ def produtos(request):
         if categoria_id.isdigit():
             lista = lista.filter(categoria_id=categoria_id)
 
-        serializer = ProdutoSerializer(lista, many=True, context={'request': request})
-        return Response(serializer.data)
+        return responder_lista(request, lista, ProdutoSerializer)
 
     # Cadastro com imagem: enviar como multipart/form-data
     serializer = ProdutoSerializer(data=request.data, context={'request': request})
@@ -193,6 +225,7 @@ def produtos(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(responses=ProdutoSerializer)
 @api_view(['GET'])
 @permission_classes([IsStaffOrReadOnly])
 def produto_detalhes(request, id):
@@ -201,6 +234,7 @@ def produto_detalhes(request, id):
     return Response(serializer.data)
 
 
+@extend_schema(request=ProdutoSerializer, responses=ProdutoSerializer)
 @api_view(['PUT', 'PATCH'])
 @permission_classes([IsStaffOrReadOnly])
 def produto_atualizar(request, id):
@@ -218,6 +252,7 @@ def produto_atualizar(request, id):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema(request=None, responses={204: None, 409: DetalheSerializer})
 @api_view(['DELETE'])
 @permission_classes([IsStaffOrReadOnly])
 def produto_deletar(request, id):
@@ -251,12 +286,14 @@ def montar_carrinho(request):
     }
 
 
+@extend_schema(responses=CarrinhoSerializer)
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def carrinho(request):
     return Response(montar_carrinho(request))
 
 
+@extend_schema(request=None, responses={200: CarrinhoSerializer, 400: DetalheSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def carrinho_adicionar(request, produto_id):
@@ -282,6 +319,7 @@ def carrinho_adicionar(request, produto_id):
     )
 
 
+@extend_schema(request=None, responses={200: CarrinhoSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def carrinho_aumentar(request, item_id):
@@ -298,6 +336,7 @@ def carrinho_aumentar(request, item_id):
     return Response(montar_carrinho(request))
 
 
+@extend_schema(request=None, responses={200: CarrinhoSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def carrinho_diminuir(request, item_id):
@@ -313,6 +352,7 @@ def carrinho_diminuir(request, item_id):
     return Response(montar_carrinho(request))
 
 
+@extend_schema(request=None, responses={200: CarrinhoSerializer})
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
 def carrinho_remover(request, item_id):
@@ -322,6 +362,8 @@ def carrinho_remover(request, item_id):
 
 
 # Pedidos
+@extend_schema(methods=['GET'], responses=PedidoSerializer(many=True))
+@extend_schema(methods=['POST'], request=CriarPedidoSerializer, responses={201: PedidoSerializer, 400: DetalheSerializer})
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
 def pedidos(request):
@@ -337,12 +379,7 @@ def pedidos(request):
             'historico__alterado_por'
         ).order_by('-criado_em')
 
-        serializer = PedidoSerializer(
-            lista,
-            many=True,
-            context={'request': request}
-        )
-        return Response(serializer.data)
+        return responder_lista(request, lista, PedidoSerializer)
 
     # Criar pedido a partir do carrinho
     carrinho, criado = Carrinho.objects.get_or_create(
@@ -446,6 +483,7 @@ def pedidos(request):
 
 # Entregas
 
+@extend_schema(responses=EntregaSerializer(many=True))
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def entregas(request):
@@ -474,16 +512,11 @@ def entregas(request):
         'pedido__historico'
     )
 
-    serializer = EntregaSerializer(
-        list(disponiveis) + list(minhas),
-        many=True,
-        context={'request': request}
-    )
-
-    return Response(serializer.data)
+    return responder_lista(request, list(disponiveis) + list(minhas), EntregaSerializer)
 
 
 
+@extend_schema(request=None, responses={200: EntregaSerializer, 400: DetalheSerializer, 403: DetalheSerializer, 409: DetalheSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def aceitar_entrega(request, pedido_id):
@@ -564,6 +597,7 @@ def aceitar_entrega(request, pedido_id):
 
 
 
+@extend_schema(request=None, responses={200: EntregaSerializer, 400: DetalheSerializer, 403: DetalheSerializer})
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def concluir_entrega(request, pedido_id):
@@ -772,3 +806,25 @@ def clientes_historico(request):
     paginador = PaginaClientes()
     pagina = paginador.paginate_queryset(registros, request)
     return paginador.get_paginated_response(HistoricoUsuarioSerializer(pagina, many=True).data)
+
+
+# Cancelamento pelo cliente
+@extend_schema(request=None, responses={200: PedidoSerializer})
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def pedido_cancelar(request, id):
+    """O cliente só cancela enquanto o pedido está Pendente. Pix já pago fica com reembolso pendente."""
+    pedido = get_object_or_404(Pedido, id=id, usuario=request.user)
+
+    if not pedido.cliente_pode_cancelar:
+        return Response(
+            {'detail': 'Este pedido já está em preparo e não pode mais ser cancelado por aqui.'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+        pedido.mudar_status('Cancelado', request.user)
+    except ValueError as erro:
+        return Response({'detail': str(erro)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response(PedidoSerializer(pedido, context={'request': request}).data)

@@ -11,6 +11,7 @@ from .views import (
     pedido_detalhes,
     pagar,
     pedido_status,
+    pedido_cancelar,
 )
 
 urlpatterns = [
@@ -26,6 +27,7 @@ urlpatterns = [
     path('meus_pedidos/', meus_pedidos, name='meus_pedidos'),
     path('meus_pedidos/<int:pedido_id>/', pedido_detalhes, name='pedido_detalhes'),
     path('meus_pedidos/<int:pedido_id>/status/', pedido_status, name='pedido_status'),
+    path('meus_pedidos/<int:pedido_id>/cancelar/', pedido_cancelar, name='pedido_cancelar'),
 
     path('<int:pedido_id>/pagamento/', pagar, name='pagamento'),
 ]

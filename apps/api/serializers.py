@@ -153,6 +153,7 @@ class PedidoSerializer(serializers.ModelSerializer):
     itens = ItemPedidoSerializer(many=True, read_only=True)
     historico = HistoricoStatusSerializer(many=True, read_only=True)
     entregador = serializers.StringRelatedField(read_only=True)
+    cliente_pode_cancelar = serializers.BooleanField(read_only=True)
     subtotal = serializers.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -175,6 +176,8 @@ class PedidoSerializer(serializers.ModelSerializer):
             'pago',
             'pago_em',
             'troco_para',
+            'reembolso',
+            'cliente_pode_cancelar',
             'criado_em',
         ]
 
@@ -246,3 +249,17 @@ class HistoricoUsuarioSerializer(serializers.ModelSerializer):
 
 class DisponibilidadeSerializer(serializers.Serializer):
     disponivel = serializers.BooleanField(required=False)
+
+
+class CarrinhoSerializer(serializers.Serializer):
+    itens = ItemCarrinhoSerializer(many=True)
+    total = serializers.CharField()
+    quantidade_itens = serializers.IntegerField()
+
+
+class CriarPedidoSerializer(serializers.Serializer):
+    endereco = serializers.IntegerField(help_text='ID de um endereço do próprio usuário.')
+
+
+class DetalheSerializer(serializers.Serializer):
+    detail = serializers.CharField()

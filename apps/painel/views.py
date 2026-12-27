@@ -3,6 +3,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 
+from apps.core.paginacao import paginar
 from apps.pedidos.models import Pedido
 
 # O admin só mexe nessas etapas. "Saiu" e "Entregue" são do entregador.
@@ -20,11 +21,25 @@ def pedidos_lista(request):
     if status in dict(Pedido.STATUS_CHOICES):
         pedidos = pedidos.filter(status=status)
 
-    return render(request, 'privado/painel_pedidos.html', {
-        'pedidos': pedidos,
+    reembolso = request.GET.get('reembolso') == 'pendente'
+    if reembolso:
+        pedidos = pedidos.filter(reembolso=Pedido.REEMBOLSO_PENDENTE)
+
+    pagina, querystring = paginar(request, pedidos, 20)
+
+    context = {
+        'pedidos': pagina,
+        'pagina': pagina,
+        'querystring': querystring,
         'status_atual': status,
+        'reembolso_atual': reembolso,
+        'reembolsos_pendentes': Pedido.objects.filter(
+            reembolso=Pedido.REEMBOLSO_PENDENTE
+        ).count(),
         'status_choices': Pedido.STATUS_CHOICES,
-    })
+    }
+
+    return render(request, 'privado/painel_pedidos.html', context)
 
 
 @staff_member_required(login_url='login')
@@ -78,4 +93,18 @@ def confirmar_pagamento(request, pedido_id):
     pedido = get_object_or_404(Pedido, id=pedido_id, forma_pagamento='Pix')
     pedido.marcar_como_pago()
     messages.success(request, 'Pagamento confirmado.')
+    return redirect('painel_pedido', pedido_id=pedido.id)
+
+
+@staff_member_required(login_url='login')
+@require_POST
+def confirmar_reembolso(request, pedido_id):
+    pedido = get_object_or_404(Pedido, id=pedido_id)
+
+    try:
+        pedido.marcar_reembolso_feito()
+        messages.success(request, f'Reembolso do pedido #{pedido.id} registrado.')
+    except ValueError as erro:
+        messages.error(request, str(erro))
+
     return redirect('painel_pedido', pedido_id=pedido.id)

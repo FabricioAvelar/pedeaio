@@ -1,7 +1,3 @@
-/* ========================================
-   LAYOUT ADMINISTRATIVO
-======================================== */
-
 .container-admin {
     display: flex;
     width: 100%;
@@ -20,11 +16,6 @@
     margin: 0 auto;
 }
 
-
-/* ========================================
-   SIDEBAR ADMINISTRATIVA
-======================================== */
-
 .sidebar-admin {
     display: flex;
     flex-direction: column;
@@ -35,11 +26,6 @@
     background: var(--surface);
     border-right: 1px solid var(--border);
 }
-
-
-/* ========================================
-   INFORMAÇÕES DO ADMIN
-======================================== */
 
 .admin-info {
     margin-bottom: 35px;
@@ -59,11 +45,6 @@
     font-size: 14px;
     overflow-wrap: anywhere;
 }
-
-
-/* ========================================
-   MENU DA SIDEBAR
-======================================== */
 
 .sidebar-admin-menu {
     display: flex;
@@ -93,11 +74,6 @@
     color: #fff;
     transform: translateX(3px);
 }
-
-
-/* ========================================
-   SAIR
-======================================== */
 
 .sidebar-admin-sair {
     display: flex;
@@ -415,12 +391,30 @@
     }
 }
 
-/*======================================
-ÍCONES DA SIDEBAR ADMIN 
-========================================*/
-
 .sidebar-admin-menu a i,
 .sidebar-admin-sair i {
     margin-right: 10px;
     font-size: 18px;
+}
+
+/* EXPORTAÇÃO DE RELATÓRIOS */
+.exportar-relatorio {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-exportar {
+    padding: 6px 14px;
+    border: 1px solid #c0392b;
+    border-radius: 6px;
+    color: #c0392b;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.btn-exportar:hover {
+    background: #c0392b;
+    color: #fff;
 }

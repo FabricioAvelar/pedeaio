@@ -480,3 +480,35 @@ h3 > i.bi {
         animation: none;
     }
 }
+
+/* PAGINAÇÃO */
+.paginacao {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0;
+    font-size: 14px;
+}
+
+.paginacao a {
+    padding: 6px 14px;
+    border: 1px solid #c0392b;
+    border-radius: 6px;
+    color: #c0392b;
+    text-decoration: none;
+}
+
+.paginacao a:hover {
+    background: #c0392b;
+    color: #fff;
+}
+
+.paginacao-off {
+    padding: 6px 14px;
+    color: #aaa;
+}
+
+.paginacao-info {
+    color: #555;
+}

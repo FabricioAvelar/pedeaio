@@ -5,6 +5,7 @@ from django.db.models.deletion import ProtectedError
 from django.contrib import messages
 from django.http import JsonResponse
 
+from apps.core.paginacao import paginar
 from apps.core.ajax import eh_ajax, login_required_ajax
 
 # Usuário
@@ -143,7 +144,7 @@ def produtos(request):
     busca = request.GET.get('buscar', '').strip()
     categoria_id = request.GET.get('categoria', '').strip()
     categorias = Categoria.objects.all().order_by('nome')
-    produtos = Produto.objects.select_related('categoria').all()
+    produtos = Produto.objects.select_related('categoria').order_by('categoria__nome', 'nome')
 
     if busca:
         produtos = produtos.filter(
@@ -156,24 +157,23 @@ def produtos(request):
             categoria_id=categoria_id
         )
 
+    # A paginação é por produto; cada página é agrupada por categoria em uma única consulta
+    pagina, querystring = paginar(request, produtos, 12)
+
     categorias_com_produtos = []
 
-    for categoria in categorias:
-        produtos_categoria = produtos.filter(
-            categoria=categoria
-        )
-
-        if produtos_categoria.exists():
-            categorias_com_produtos.append({
-                'categoria': categoria,
-                'produtos': produtos_categoria
-            })
+    for produto in pagina:
+        if not categorias_com_produtos or categorias_com_produtos[-1]['categoria'].id != produto.categoria_id:
+            categorias_com_produtos.append({'categoria': produto.categoria, 'produtos': []})
+        categorias_com_produtos[-1]['produtos'].append(produto)
 
     context = {
         'categorias': categorias,
         'categorias_com_produtos': categorias_com_produtos,
         'busca': busca,
         'categoria': categoria_id,
+        'pagina': pagina,
+        'querystring': querystring,
         'favoritos_ids': ids_favoritos(request.user),
     }
 

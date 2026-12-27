@@ -7,6 +7,8 @@ from django.db import transaction
 from django.db.models import Sum
 from django.http import JsonResponse
 from django.urls import reverse
+from django.views.decorators.http import require_POST
+from apps.core.paginacao import paginar
 from apps.core.ajax import eh_ajax, login_required_ajax
 from .pix import gerar_codigo_pix
 from .taxas import TAXAS_ENTREGA
@@ -313,7 +315,15 @@ def sucesso(request):
 @login_required
 def meus_pedidos(request):
     pedidos = Pedido.objects.filter(usuario=request.user).order_by('-criado_em')
-    return render(request, 'privado/meus_pedidos.html', {'pedidos': pedidos})
+    pagina, querystring = paginar(request, pedidos, 10)
+
+    context = {
+        'pedidos': pagina,
+        'pagina': pagina,
+        'querystring': querystring,
+    }
+
+    return render(request, 'privado/meus_pedidos.html', context)
 
 
 @login_required
@@ -328,3 +338,32 @@ def pedido_status(request, pedido_id):
     """Usada pelo JavaScript da página de acompanhamento."""
     pedido = get_object_or_404(Pedido, id=pedido_id, usuario=request.user)
     return JsonResponse({'status': pedido.status})
+
+
+@login_required
+@require_POST
+def pedido_cancelar(request, pedido_id):
+    pedido = get_object_or_404(Pedido, id=pedido_id, usuario=request.user)
+
+    if not pedido.cliente_pode_cancelar:
+        messages.error(
+            request,
+            'Este pedido já está em preparo e não pode mais ser cancelado por aqui. '
+            'Fale com a loja.'
+        )
+        return redirect('pedido_detalhes', pedido_id=pedido.id)
+
+    try:
+        pedido.mudar_status('Cancelado', request.user)
+    except ValueError as erro:
+        messages.error(request, str(erro))
+    else:
+        if pedido.reembolso:
+            messages.success(
+                request,
+                'Pedido cancelado. Como o Pix já foi pago, a loja fará o reembolso.'
+            )
+        else:
+            messages.success(request, 'Pedido cancelado.')
+
+    return redirect('pedido_detalhes', pedido_id=pedido.id)

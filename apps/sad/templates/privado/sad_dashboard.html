@@ -1,7 +1,9 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block titulo %}SAD{% endblock %}
+{% block titulo %}
+SAD
+{% endblock %}
 
 {% block estilo %}
 <link rel="stylesheet" href="{% static 'style/dashboard.css' %}">
@@ -18,6 +20,10 @@
             <div class="dashboard-cabecalho">
                 <h1>SAD – Apoio à decisão</h1>
                 <p>Recomendações para o gestor, com base nos pedidos dos últimos {{ periodo_dias }} dias.</p>
+                <div class="exportar-relatorio">
+                    <a class="btn-exportar" href="{% url 'sad_exportar' 'csv' %}">Exportar CSV</a>
+                    <a class="btn-exportar" href="{% url 'sad_exportar' 'pdf' %}">Exportar PDF</a>
+                </div>
             </div>
 
             <div class="dashboard-cards">

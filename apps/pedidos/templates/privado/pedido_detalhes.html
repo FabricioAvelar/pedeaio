@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 {% load static %}
 
@@ -179,6 +178,20 @@ Pedido #{{ pedido.id }}
                             </a>
                         {% else %}
                             <p class="pedido-pagamento-ajuda">Pedido cancelado.</p>
+                        {% endif %}
+
+                        {% if pedido.reembolso == 'Pendente' %}
+                            <p class="pedido-reembolso pendente">Reembolso do Pix em andamento. A loja fará a devolução do valor.</p>
+                        {% elif pedido.reembolso == 'Feito' %}
+                            <p class="pedido-reembolso feito">✓ Pix reembolsado.</p>
+                        {% endif %}
+
+                        {% if pedido.cliente_pode_cancelar %}
+                            <form method="post" action="{% url 'pedido_cancelar' pedido.id %}" class="pedido-form-cancelar"
+                                  onsubmit="return confirm('Cancelar este pedido?');">
+                                {% csrf_token %}
+                                <button type="submit" class="pedido-btn-cancelar">Cancelar pedido</button>
+                            </form>
                         {% endif %}
                     </section>
 

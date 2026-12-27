@@ -575,3 +575,10 @@
         padding: 20px;
     }
 }
+
+/* REEMBOLSO NA LISTA */
+
+.pn-reembolso {
+    color: #b00020;
+    font-weight: 700;
+}
