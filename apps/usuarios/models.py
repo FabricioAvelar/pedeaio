@@ -21,6 +21,7 @@ class Usuario(AbstractUser):
 
     @property
     def cpf_mascarado(self):
+        """CPF com os dígitos do meio escondidos (a tela de gestão não precisa do número inteiro)."""
         digitos = self.cpf or ''
         if len(digitos) != 11:
             return digitos
@@ -28,6 +29,7 @@ class Usuario(AbstractUser):
 
     @property
     def ref_gestao(self):
+        """Identificador assinado usado nos links do painel (o CPF não aparece em URLs nem em logs)."""
         return signing.dumps(self.cpf, salt=SAL_REF_GESTAO)
 
     @property
@@ -53,6 +55,8 @@ PERFIS = {
 
 
 class HistoricoUsuario(models.Model):
+    """Registro de quem alterou o perfil ou o status de uma conta pelo painel de clientes."""
+
     ACAO_PERFIL = 'perfil'
     ACAO_STATUS = 'status'
     ACOES = [
@@ -60,6 +64,7 @@ class HistoricoUsuario(models.Model):
         (ACAO_STATUS, 'Status da conta'),
     ]
 
+    # Os nomes ficam gravados para o histórico continuar legível se a conta for apagada
     alvo = models.ForeignKey(
         Usuario, null=True, on_delete=models.SET_NULL, related_name='historico'
     )

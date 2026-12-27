@@ -5,7 +5,7 @@ from rest_framework.validators import UniqueValidator
 from apps.pedidos.models import ItemCarrinho, Pedido, ItemPedido, HistoricoStatus
 from apps.entregas.models import Entrega
 from apps.produtos.models import Categoria, Produto
-from apps.usuarios.models import Usuario, Endereco
+from apps.usuarios.models import Usuario, Endereco, HistoricoUsuario
 from apps.usuarios.validators import normalizar_cep, normalizar_cpf
 
 
@@ -196,3 +196,50 @@ class EntregaSerializer(serializers.ModelSerializer):
             'data_conclusao',
             'criado_em',
         ]
+
+
+# Senha
+class EsqueciSenhaSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class RedefinirSenhaSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    password = serializers.CharField(write_only=True)
+    password2 = serializers.CharField(write_only=True)
+
+
+# Gestão de clientes (administrador)
+class ClienteSerializer(serializers.ModelSerializer):
+    ref = serializers.CharField(source='ref_gestao', read_only=True)
+    nome = serializers.SerializerMethodField()
+    cpf = serializers.CharField(source='cpf_mascarado', read_only=True)
+    cadastro = serializers.DateTimeField(source='date_joined', read_only=True)
+    ativo = serializers.BooleanField(source='is_active', read_only=True)
+    perfil = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = Usuario
+        fields = ['ref', 'nome', 'email', 'cpf', 'cadastro', 'perfil', 'ativo']
+
+    def get_nome(self, usuario) -> str:
+        return usuario.get_full_name().strip()
+
+
+class AlterarPerfilSerializer(serializers.Serializer):
+    perfil = serializers.ChoiceField(choices=['cliente', 'entregador', 'admin'])
+
+
+class AlterarAtivoSerializer(serializers.Serializer):
+    ativo = serializers.BooleanField()
+
+
+class HistoricoUsuarioSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = HistoricoUsuario
+        fields = ['criado_em', 'autor_nome', 'alvo_nome', 'acao', 'de', 'para']
+
+
+class DisponibilidadeSerializer(serializers.Serializer):
+    disponivel = serializers.BooleanField(required=False)

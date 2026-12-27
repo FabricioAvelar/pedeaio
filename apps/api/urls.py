@@ -12,6 +12,16 @@ urlpatterns = [
     path('cadastro/', cadastro, name='api_cadastro'),
     path('eu/', eu, name='api_eu'),
 
+    # Recuperação de senha
+    path('senha/esqueci/', senha_esqueci, name='api_senha_esqueci'),
+    path('senha/redefinir/', senha_redefinir, name='api_senha_redefinir'),
+
+    # Gestão de clientes (administrador)
+    path('clientes/', clientes, name='api_clientes'),
+    path('clientes/historico/', clientes_historico, name='api_clientes_historico'),
+    path('cliente_perfil/<str:ref>/', cliente_perfil, name='api_cliente_perfil'),
+    path('cliente_ativo/<str:ref>/', cliente_ativo, name='api_cliente_ativo'),
+
     # Endereços
     path('enderecos/', enderecos, name='api_enderecos'),
     path('endereco_atualizar/<int:id>/', endereco_atualizar, name='api_endereco_atualizar'),
@@ -27,6 +37,7 @@ urlpatterns = [
     path('produto_detalhes/<int:id>/', produto_detalhes, name='api_produto_detalhes'),
     path('produto_atualizar/<int:id>/', produto_atualizar, name='api_produto_atualizar'),
     path('produto_deletar/<int:id>/', produto_deletar, name='api_produto_deletar'),
+    path('produto_disponibilidade/<int:id>/', produto_disponibilidade, name='api_produto_disponibilidade'),
 
     # Carrinho
     path('carrinho/', carrinho, name='api_carrinho'),

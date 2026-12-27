@@ -6,3 +6,6 @@ class LoginRateThrottle(AnonRateThrottle):
 
 class CadastroRateThrottle(AnonRateThrottle):
     scope = 'cadastro'
+
+class SenhaRateThrottle(AnonRateThrottle):
+    scope = 'senha'

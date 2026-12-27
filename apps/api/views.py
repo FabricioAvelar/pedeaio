@@ -1,6 +1,11 @@
 from decimal import Decimal
 
+from django.contrib.auth.tokens import default_token_generator
 from django.db.models import ProtectedError, Q
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode
+from drf_spectacular.utils import extend_schema
+from rest_framework.pagination import PageNumberPagination
 from django.shortcuts import render, get_object_or_404
 from django.db import transaction
 from rest_framework import status
@@ -14,14 +19,21 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from apps.pedidos.models import Carrinho, ItemCarrinho, Pedido, ItemPedido, HistoricoStatus
 from apps.pedidos.taxas import TAXAS_ENTREGA
 from apps.entregas.models import Entrega
-from apps.usuarios.models import Usuario, Endereco
+from apps.usuarios.models import Usuario, Endereco, HistoricoUsuario
 from apps.produtos.models import Categoria, Produto
-from .permissions import IsStaffOrReadOnly
-from .throttles import LoginRateThrottle, CadastroRateThrottle
+from apps.core.senha import NovaSenhaForm, enviar_link_redefinicao
+from apps.usuarios.gestao import (
+    ErroGestao, alterar_ativo, alterar_perfil, filtrar_usuarios, usuario_por_ref,
+)
+from .permissions import IsStaffOrReadOnly, IsStaff
+from .throttles import LoginRateThrottle, CadastroRateThrottle, SenhaRateThrottle
 from .serializers import (
     UsuarioSerializer, UsuarioCadastroSerializer, EnderecoSerializer,
     CategoriaSerializer, ProdutoSerializer, ItemCarrinhoSerializer, 
     PedidoSerializer, EntregaSerializer,
+    EsqueciSenhaSerializer, RedefinirSenhaSerializer, ClienteSerializer,
+    AlterarPerfilSerializer, AlterarAtivoSerializer, HistoricoUsuarioSerializer,
+    DisponibilidadeSerializer,
 )
 
 
@@ -615,3 +627,148 @@ def concluir_entrega(request, pedido_id):
     )
 
     return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+# Senha
+@extend_schema(request=EsqueciSenhaSerializer, responses={200: None})
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([SenhaRateThrottle])
+def senha_esqueci(request):
+    serializer = EsqueciSenhaSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    enviar_link_redefinicao(request._request, serializer.validated_data['email'])
+
+    # Mesma resposta exista a conta ou não
+    return Response({
+        'detail': 'Se o e-mail estiver cadastrado, enviamos um link para criar uma nova senha.'
+    })
+
+
+@extend_schema(request=RedefinirSenhaSerializer, responses={200: None})
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([LoginRateThrottle])
+def senha_redefinir(request):
+    serializer = RedefinirSenhaSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    dados = serializer.validated_data
+
+    try:
+        cpf = force_str(urlsafe_base64_decode(dados['uid']))
+        usuario = Usuario.objects.get(pk=cpf, is_active=True)
+    except (TypeError, ValueError, OverflowError, Usuario.DoesNotExist):
+        usuario = None
+
+    if usuario is None or not default_token_generator.check_token(usuario, dados['token']):
+        return Response(
+            {'detail': 'Link inválido ou expirado. Peça um novo.'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    form = NovaSenhaForm(usuario, {
+        'new_password1': dados['password'],
+        'new_password2': dados['password2'],
+    })
+    if not form.is_valid():
+        return Response(form.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    form.save()
+    return Response({'detail': 'Senha alterada. Entre com a nova senha.'})
+
+
+# Estoque
+@extend_schema(request=DisponibilidadeSerializer, responses={200: ProdutoSerializer})
+@api_view(['POST'])
+@permission_classes([IsStaff])
+def produto_disponibilidade(request, id):
+    """Sem corpo, inverte o estoque; com {"disponivel": true|false}, define o valor."""
+    produto = get_object_or_404(Produto, id=id)
+
+    serializer = DisponibilidadeSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    produto.disponivel = serializer.validated_data.get('disponivel', not produto.disponivel)
+    produto.save(update_fields=['disponivel'])
+
+    return Response(ProdutoSerializer(produto, context={'request': request}).data)
+
+
+# Gestão de clientes (administrador)
+class PaginaClientes(PageNumberPagination):
+    page_size = 15
+    page_size_query_param = 'por_pagina'
+    max_page_size = 100
+
+
+def _cliente_ou_404(ref):
+    alvo = usuario_por_ref(ref)
+    if alvo is None:
+        return None, Response({'detail': 'Conta não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
+    return alvo, None
+
+
+@extend_schema(responses=ClienteSerializer(many=True))
+@api_view(['GET'])
+@permission_classes([IsStaff])
+def clientes(request):
+    """Filtros: ?q= (nome, e-mail ou CPF), ?perfil=cliente|entregador|admin, ?status=ativos|inativos, ?page=, ?por_pagina="""
+    paginador = PaginaClientes()
+    pagina = paginador.paginate_queryset(filtrar_usuarios(request.query_params), request)
+    return paginador.get_paginated_response(ClienteSerializer(pagina, many=True).data)
+
+
+@extend_schema(request=AlterarPerfilSerializer, responses={200: ClienteSerializer})
+@api_view(['PATCH'])
+@permission_classes([IsStaff])
+def cliente_perfil(request, ref):
+    alvo, erro = _cliente_ou_404(ref)
+    if erro:
+        return erro
+
+    serializer = AlterarPerfilSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    try:
+        alterar_perfil(request.user, alvo, serializer.validated_data['perfil'])
+    except ErroGestao as e:
+        return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response(ClienteSerializer(alvo).data)
+
+
+@extend_schema(request=AlterarAtivoSerializer, responses={200: ClienteSerializer})
+@api_view(['PATCH'])
+@permission_classes([IsStaff])
+def cliente_ativo(request, ref):
+    alvo, erro = _cliente_ou_404(ref)
+    if erro:
+        return erro
+
+    serializer = AlterarAtivoSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    try:
+        alterar_ativo(request.user, alvo, serializer.validated_data['ativo'])
+    except ErroGestao as e:
+        return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response(ClienteSerializer(alvo).data)
+
+
+@extend_schema(responses=HistoricoUsuarioSerializer(many=True))
+@api_view(['GET'])
+@permission_classes([IsStaff])
+def clientes_historico(request):
+    """Quem alterou perfil/status de contas. Use ?cliente={ref} para uma conta só."""
+    registros = HistoricoUsuario.objects.all()
+
+    ref = request.query_params.get('cliente')
+    if ref:
+        alvo = usuario_por_ref(ref)
+        registros = registros.filter(alvo=alvo) if alvo else registros.none()
+
+    paginador = PaginaClientes()
+    pagina = paginador.paginate_queryset(registros, request)
+    return paginador.get_paginated_response(HistoricoUsuarioSerializer(pagina, many=True).data)

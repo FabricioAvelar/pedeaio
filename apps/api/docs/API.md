@@ -73,6 +73,12 @@ A API também aceita a sessão do navegador (quem está logado no site consegue 
 | POST | `/cadastro/`  | Cadastra um usuário |
 | GET | `/eu/` | Dados do usuário logado |
 | PUT / PATCH | `/eu/`  | Atualiza dados do usuário logado |
+| POST | `/senha/esqueci/` | Envia por e-mail o link de recuperação de senha |
+| POST | `/senha/redefinir/` | Define a nova senha com o `uid` e o `token` do link |
+| GET | `/clientes/` | Lista contas, com busca e filtros (admin) |
+| PATCH | `/cliente_perfil/{ref}/` | Muda o perfil de uma conta (admin) |
+| PATCH | `/cliente_ativo/{ref}/` | Ativa ou desativa uma conta (admin) |
+| GET | `/clientes/historico/` | Histórico de alterações de contas (admin) |
 | GET | `/enderecos/`  | Lista os endereços do usuário |
 | POST | `/enderecos/`  | Cadastra um endereço |
 | PUT / PATCH | `/endereco_atualizar/{id}/`  | Atualiza um endereço |
@@ -86,6 +92,7 @@ A API também aceita a sessão do navegador (quem está logado no site consegue 
 | GET | `/produto_detalhes/{id}/` | Detalhes de um produto |
 | PUT / PATCH | `/produto_atualizar/{id}/` | Atualiza um produto |
 | DELETE | `/produto_deletar/{id}/`  | Exclui um produto |
+| POST | `/produto_disponibilidade/{id}/` | Marca como disponível/esgotado (admin) |
 | GET | `/carrinho/` | Mostra o carrinho |
 | POST | `/carrinho_adicionar/{produto_id}/`  | Adiciona um produto ao carrinho |
 | POST | `/carrinho_aumentar/{item_id}/` | Aumenta a quantidade de um item |
@@ -234,6 +241,79 @@ Use `PATCH` para enviar só o que mudou. O `PUT` exige `nascimento`.
 ```
 **Resposta — 200 OK:** o usuário atualizado. **400** se os dados forem inválidos.
 
+### `POST /senha/esqueci/` — Esqueci minha senha
+
+Sem autenticação. Envia ao e-mail um link (válido por 1 hora, uso único) para o site, onde a pessoa escolhe a nova senha.
+A resposta é **sempre a mesma**, exista a conta ou não, e contas desativadas não recebem o link.
+
+```json
+{ "email": "maria@exemplo.com" }
+```
+
+**Resposta `200`**
+```json
+{ "detail": "Se o e-mail estiver cadastrado, enviamos um link para criar uma nova senha." }
+```
+Limites: 3 e-mails por hora por endereço; 10 requisições por hora por IP.
+
+### `POST /senha/redefinir/` — Definir a nova senha pela API
+
+Para aplicativos que abrem o link do e-mail (`.../senha/redefinir/{uid}/{token}/`) e querem trocar a senha sem passar pelo site.
+
+```json
+{ "uid": "MjIyMjIyMjIyMjI", "token": "d4x2k1-...", "password": "NovaSenha987", "password2": "NovaSenha987" }
+```
+`200`: `{"detail": "Senha alterada. Entre com a nova senha."}` — `400` se o link for inválido/expirado/já usado ou a senha não passar nas regras.
+
+A nova senha segue as **mesmas regras do cadastro** (`POST /cadastro/`): mínimo de 8 caracteres, não pode ser só números, nem uma senha comum, nem parecida com o nome ou e-mail. Quando recusada, o `400` traz as mensagens, por exemplo:
+```json
+{ "new_password2": ["Esta senha é muito curta. Ela precisa conter pelo menos 8 caracteres."] }
+```
+Ao trocar a senha, todos os refresh tokens da conta são invalidados.
+
+### Gestão de clientes (somente administrador, `is_staff`)
+
+Usuário comum recebe `403`. Contas são identificadas por `ref` (identificador assinado), **não** pelo CPF.
+
+#### `GET /clientes/` — Listar contas
+
+| Parâmetro | Descrição |
+|---|---|
+| `q` | Busca por nome, e-mail ou CPF |
+| `perfil` | `cliente`, `entregador` ou `admin` |
+| `status` | `ativos` ou `inativos` |
+| `page`, `por_pagina` | Paginação (padrão 15, máximo 100) |
+
+```json
+{
+  "count": 3, "next": null, "previous": null,
+  "results": [
+    { "ref": "MjIy...:1vX...", "nome": "Maria", "email": "maria@exemplo.com", "cpf": "***.222.222-**",
+      "cadastro": "2026-12-27T05:41:00-03:00", "perfil": "cliente", "ativo": true }
+  ]
+}
+```
+
+#### `PATCH /cliente_perfil/{ref}/` — Mudar o perfil
+```json
+{ "perfil": "entregador" }
+```
+Valores: `cliente`, `entregador`, `admin`. Retorna a conta atualizada.
+
+#### `PATCH /cliente_ativo/{ref}/` — Ativar ou desativar
+```json
+{ "ativo": false }
+```
+Conta desativada não faz login nem usa tokens já emitidos (`401`).
+
+Regras (erro `400` com `detail`): não altera a própria conta; superusuário só é alterado por superusuário; perfil igual ao atual é recusado. Cada mudança entra no histórico.
+
+#### `GET /clientes/historico/` — Histórico
+Paginado, mais recente primeiro. `?cliente={ref}` filtra por uma conta.
+```json
+{ "criado_em": "2026-12-27T05:41:00-03:00", "autor_nome": "Ana", "alvo_nome": "Maria", "acao": "perfil", "de": "Cliente", "para": "Entregador" }
+```
+
 ---
 
 ## 6. Endereços
@@ -381,6 +461,14 @@ Enviar como **`multipart/form-data`** (para poder enviar a imagem).
 { "disponivel": false }
 ```
 **Resposta — 200 OK:** o produto atualizado.
+
+### `POST /produto_disponibilidade/{id}/` — Marcar disponível/esgotado (admin)
+
+Sem corpo, inverte o estoque. Com corpo, define o valor:
+```json
+{ "disponivel": false }
+```
+Retorna o produto atualizado. (`PATCH /produto_atualizar/{id}/` com `disponivel` também funciona.)
 
 ### `DELETE /produto_deletar/{id}/` — Excluir 
 
@@ -646,6 +734,8 @@ Erro de validação de campos:
 |---|---|
 | `POST /token/` | 10 requisições por minuto (por IP) |
 | `POST /cadastro/` | 10 requisições por hora (por IP) |
+| `POST /senha/esqueci/` | 10 por hora (por IP) e 3 e-mails por hora por endereço |
+| `POST /senha/redefinir/` | 10 requisições por minuto (por IP) |
 
 ---
 
