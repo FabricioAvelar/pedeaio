@@ -1,0 +1,14 @@
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#292e2b">
+  <h2 style="color:#FF6B0F;margin:0 0 16px">PedeAió</h2>
+  <p>Olá, {{ user.get_short_name|default:user.email }}!</p>
+  <p>Recebemos um pedido para redefinir a senha da sua conta. O link abaixo vale por <strong>1 hora</strong>.</p>
+  <p style="margin:28px 0">
+    <a href="{{ protocol }}://{{ domain }}{% url 'senha_redefinir' uidb64=uid token=token %}"
+       style="background:#FF6B0F;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold">
+      Escolher nova senha
+    </a>
+  </p>
+  <p style="font-size:13px;color:#68716c">Se o botão não funcionar, copie este endereço no navegador:<br>
+    {{ protocol }}://{{ domain }}{% url 'senha_redefinir' uidb64=uid token=token %}</p>
+  <p style="font-size:13px;color:#68716c">Se você não fez esse pedido, ignore este e-mail: sua senha continua a mesma.</p>
+</div>

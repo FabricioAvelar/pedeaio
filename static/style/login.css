@@ -119,6 +119,7 @@
 /* ESQUECI MINHA SENHA */
 
 .buttons-row .btn-outline.full {
+    text-decoration: none;
     background: #fff;
     color: var(--text);
     border: 1px solid var(--btn-border);

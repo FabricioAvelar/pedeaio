@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+Histórico de clientes
+{% endblock %}
+
+{% block estilo %}
+<link rel="stylesheet" href="{% static 'style/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'style/clientes.css' %}">
+{% endblock %}
+
+{% block conteudo %}
+<div class="container-admin">
+    {% include 'privado/sidebar_admin.html' %}
+
+    <main class="conteudo-admin pagina-clientes">
+        <div class="clientes-cabecalho">
+            <div>
+                <h1>Histórico de alterações</h1>
+                {% if cliente %}
+                    <p>Alterações na conta de <strong>{{ cliente.get_full_name|default:cliente.email }}</strong>.</p>
+                {% elif ref %}
+                    <p>Nenhuma conta encontrada para o filtro informado.</p>
+                {% else %}
+                    <p>Quem mudou perfis e status de contas, e quando.</p>
+                {% endif %}
+            </div>
+            <a href="{% url 'clientes_gerenciar' %}" class="btn-historico">
+                <i class="bi bi-arrow-left"></i> Voltar aos clientes
+            </a>
+        </div>
+
+        <section class="painel-clientes">
+            {% if ref %}
+                <p class="filtro-ativo"><a href="{% url 'clientes_historico' %}">Ver o histórico de todas as contas</a></p>
+            {% endif %}
+
+            <div class="tabela-rolagem">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Quem alterou</th>
+                            <th>Conta</th>
+                            <th>O que mudou</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for registro in pagina %}
+                            <tr>
+                                <td>{{ registro.criado_em|date:"d/m/Y H:i" }}</td>
+                                <td>{{ registro.autor_nome }}</td>
+                                <td>{{ registro.alvo_nome }}</td>
+                                <td>
+                                    {{ registro.get_acao_display }}:
+                                    <span class="de-para">{{ registro.de }} <i class="bi bi-arrow-right"></i> {{ registro.para }}</span>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="sem-clientes">Nenhuma alteração registrada ainda.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if pagina.has_other_pages %}
+                <nav class="paginacao" aria-label="Páginas">
+                    {% if pagina.has_previous %}
+                        <a href="?{% if ref %}cliente={{ ref }}&{% endif %}page={{ pagina.previous_page_number }}">‹ Anterior</a>
+                    {% endif %}
+                    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                    {% if pagina.has_next %}
+                        <a href="?{% if ref %}cliente={{ ref }}&{% endif %}page={{ pagina.next_page_number }}">Próxima ›</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+Nova senha
+{% endblock %}
+
+{% block estilo %}
+<link rel="stylesheet" href="{% static 'style/login.css' %}">
+<link rel="stylesheet" href="{% static 'style/senha.css' %}">
+{% endblock %}
+
+{% block conteudo %}
+<div class="login-container senha-container">
+    <div class="login-box">
+        {% if validlink %}
+            <h1>Criar nova senha</h1>
+            <p class="senha-texto">Escolha uma senha nova para a sua conta.</p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="id_new_password1">Nova senha</label>
+                    <input type="password" name="new_password1" id="id_new_password1" autocomplete="new-password" placeholder="Digite a nova senha" required autofocus>
+                    <p class="dica-senha">Mínimo de 8 caracteres, sem ser só números, uma senha comum ou parecida com seu nome ou e-mail.</p>
+                    {% for erro in form.new_password1.errors %}
+                        <p class="erro">{{ erro }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_new_password2">Confirmar nova senha</label>
+                    <input type="password" name="new_password2" id="id_new_password2" autocomplete="new-password" placeholder="Repita a nova senha" required>
+                    {% for erro in form.new_password2.errors %}
+                        <p class="erro">{{ erro }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="buttons-row">
+                    <button type="submit" class="btn-primary">Salvar senha</button>
+                </div>
+            </form>
+        {% else %}
+            <h1>Link inválido</h1>
+            <p class="senha-texto">Este link expirou ou já foi usado. Peça um novo para continuar.</p>
+
+            <div class="buttons-row">
+                <a href="{% url 'senha_esqueci' %}" class="btn-primary">Pedir novo link</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

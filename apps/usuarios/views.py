@@ -2,15 +2,26 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import ProtectedError
+from django.core.paginator import Paginator
+from django.db.models import ProtectedError, Q
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+
+from apps.core.ajax import eh_ajax
 
 # Pedidos
 from apps.pedidos.models import Pedido
 from apps.produtos.models import Produto
 
 # Usuários
-from .models import Usuario, Endereco
+from django.core import signing
+from django.http import Http404
+
+from .models import Usuario, Endereco, HistoricoUsuario, PERFIS, SAL_REF_GESTAO
+from .gestao import ErroGestao, alterar_ativo, alterar_perfil, motivo_bloqueio
+from .validators import so_numeros
 from .forms import EnderecoForm, UsuarioEditarForm
+
 
 @staff_member_required
 def dashboard(request):
@@ -189,3 +200,148 @@ def endereco_excluir(request, endereco_id):
             )
 
     return redirect('meus_enderecos')
+
+
+
+# Painel de clientes (admin)
+
+def _usuario_por_ref(ref):
+    try:
+        cpf = signing.loads(ref, salt=SAL_REF_GESTAO)
+    except signing.BadSignature:
+        raise Http404('Conta não encontrada.')
+    return get_object_or_404(Usuario, pk=cpf)
+
+
+def _filtrar_usuarios(parametros):
+    usuarios = Usuario.objects.all()
+
+    busca = parametros.get('q', '').strip()
+    if busca:
+        filtro = (
+            Q(first_name__icontains=busca)
+            | Q(last_name__icontains=busca)
+            | Q(email__icontains=busca)
+        )
+        digitos = so_numeros(busca)
+        if digitos:
+            filtro |= Q(cpf__contains=digitos)
+        usuarios = usuarios.filter(filtro)
+
+    perfil = parametros.get('perfil', '')
+    if perfil == 'admin':
+        usuarios = usuarios.filter(is_staff=True)
+    elif perfil == 'entregador':
+        usuarios = usuarios.filter(is_staff=False, is_entregador=True)
+    elif perfil == 'cliente':
+        usuarios = usuarios.filter(is_staff=False, is_entregador=False)
+
+    status = parametros.get('status', '')
+    if status == 'ativos':
+        usuarios = usuarios.filter(is_active=True)
+    elif status == 'inativos':
+        usuarios = usuarios.filter(is_active=False)
+
+    return usuarios.order_by('first_name', 'email')
+
+
+def _resposta_gestao(request, ok, mensagem, tipo, status=200, **extra):
+    if eh_ajax(request):
+        return JsonResponse(
+            {'ok': ok, 'mensagem': mensagem, 'tipo': tipo, **extra}, status=status
+        )
+
+    getattr(messages, tipo)(request, mensagem)
+    destino = request.POST.get('next', '')
+    if not destino.startswith('/usuarios/clientes/'):
+        destino = '/usuarios/clientes/'
+    return redirect(destino)
+
+
+@staff_member_required
+def clientes_gerenciar(request):
+    usuarios = _filtrar_usuarios(request.GET)
+    pagina = Paginator(usuarios, 15).get_page(request.GET.get('page'))
+
+    for usuario in pagina:
+        usuario.motivo_bloqueio = motivo_bloqueio(request.user, usuario)
+
+    parametros = request.GET.copy()
+    parametros.pop('page', None)
+
+    context = {
+        'pagina': pagina,
+        'busca': request.GET.get('q', ''),
+        'filtro_perfil': request.GET.get('perfil', ''),
+        'filtro_status': request.GET.get('status', ''),
+        'perfis': PERFIS,
+        'parametros': parametros.urlencode(),
+        'total': Usuario.objects.count(),
+        'total_ativos': Usuario.objects.filter(is_active=True).count(),
+        'total_entregadores': Usuario.objects.filter(is_staff=False, is_entregador=True).count(),
+        'total_admins': Usuario.objects.filter(is_staff=True).count(),
+    }
+
+    return render(request, 'privado/clientes_gerenciar.html', context)
+
+
+@staff_member_required
+@require_POST
+def cliente_alterar_perfil(request, ref):
+    alvo = _usuario_por_ref(ref)
+    novo = request.POST.get('perfil', '')
+
+    try:
+        alterar_perfil(request.user, alvo, novo)
+    except ErroGestao as erro:
+        return _resposta_gestao(
+            request, False, str(erro), 'error', status=400, perfil=alvo.perfil
+        )
+
+    return _resposta_gestao(
+        request, True,
+        f'{alvo.get_full_name() or alvo.email} agora é {alvo.perfil_rotulo.lower()}.',
+        'success', perfil=alvo.perfil, perfil_rotulo=alvo.perfil_rotulo,
+    )
+
+
+@staff_member_required
+@require_POST
+def cliente_alternar_ativo(request, ref):
+    alvo = _usuario_por_ref(ref)
+
+    try:
+        alterar_ativo(request.user, alvo, not alvo.is_active)
+    except ErroGestao as erro:
+        return _resposta_gestao(
+            request, False, str(erro), 'error', status=400, ativo=alvo.is_active
+        )
+
+    nome = alvo.get_full_name() or alvo.email
+    if alvo.is_active:
+        return _resposta_gestao(request, True, f'Conta de {nome} reativada.', 'success', ativo=True)
+    return _resposta_gestao(request, True, f'Conta de {nome} desativada.', 'info', ativo=False)
+
+
+@staff_member_required
+def clientes_historico(request):
+    registros = HistoricoUsuario.objects.all()
+
+    cliente = None
+    ref = request.GET.get('cliente', '')
+    if ref:
+        try:
+            cliente = Usuario.objects.filter(pk=signing.loads(ref, salt=SAL_REF_GESTAO)).first()
+        except signing.BadSignature:
+            cliente = None
+        registros = registros.filter(alvo=cliente) if cliente else registros.none()
+
+    pagina = Paginator(registros, 20).get_page(request.GET.get('page'))
+
+    context = {
+        'pagina': pagina,
+        'cliente': cliente,
+        'ref': ref,
+    }
+
+    return render(request, 'privado/clientes_historico.html', context)

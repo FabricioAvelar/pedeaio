@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+Clientes
+{% endblock %}
+
+{% block estilo %}
+<link rel="stylesheet" href="{% static 'style/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'style/clientes.css' %}">
+{% endblock %}
+
+{% block conteudo %}
+<div class="container-admin">
+    {% include 'privado/sidebar_admin.html' %}
+
+    <main class="conteudo-admin pagina-clientes">
+        <div class="clientes-cabecalho">
+            <div>
+                <h1>Clientes</h1>
+                <p>Busque contas, defina o perfil de acesso e ative ou desative usuários.</p>
+            </div>
+            <a href="{% url 'clientes_historico' %}" class="btn-historico">
+                <i class="bi bi-clock-history"></i> Histórico de alterações
+            </a>
+        </div>
+
+        <div class="clientes-resumo">
+            <div class="resumo-card"><span>Contas</span><strong>{{ total }}</strong></div>
+            <div class="resumo-card"><span>Ativas</span><strong>{{ total_ativos }}</strong></div>
+            <div class="resumo-card"><span>Entregadores</span><strong>{{ total_entregadores }}</strong></div>
+            <div class="resumo-card"><span>Administradores</span><strong>{{ total_admins }}</strong></div>
+        </div>
+
+        <section class="painel-clientes">
+            <form method="GET" class="clientes-filtros">
+                <input type="search" name="q" value="{{ busca }}" placeholder="Buscar por nome, e-mail ou CPF">
+
+                <select name="perfil" aria-label="Filtrar por perfil">
+                    <option value="">Todos os perfis</option>
+                    {% for chave, rotulo in perfis.items %}
+                        <option value="{{ chave }}" {% if filtro_perfil == chave %}selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="status" aria-label="Filtrar por status">
+                    <option value="">Todos os status</option>
+                    <option value="ativos" {% if filtro_status == 'ativos' %}selected{% endif %}>Ativas</option>
+                    <option value="inativos" {% if filtro_status == 'inativos' %}selected{% endif %}>Inativas</option>
+                </select>
+
+                <button type="submit" class="btn-filtrar">Filtrar</button>
+                {% if busca or filtro_perfil or filtro_status %}
+                    <a href="{% url 'clientes_gerenciar' %}" class="btn-limpar">Limpar</a>
+                {% endif %}
+            </form>
+
+            <div class="tabela-rolagem">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>CPF</th>
+                            <th>Cadastro</th>
+                            <th>Perfil</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in pagina %}
+                            <tr class="{% if not usuario.is_active %}inativo{% endif %}">
+                                <td>
+                                    <strong>{{ usuario.get_full_name|default:"(sem nome)" }}</strong>
+                                    <span class="email">{{ usuario.email }}</span>
+                                </td>
+                                <td>{{ usuario.cpf_mascarado }}</td>
+                                <td>{{ usuario.date_joined|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if usuario.motivo_bloqueio %}
+                                        <span class="selo-perfil perfil-{{ usuario.perfil }}" title="{{ usuario.motivo_bloqueio }}">{{ usuario.perfil_rotulo }}</span>
+                                    {% else %}
+                                        <form action="{% url 'cliente_alterar_perfil' usuario.ref_gestao %}" method="POST" data-ajax="cliente-perfil">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <select name="perfil" class="select-perfil perfil-{{ usuario.perfil }}" data-autosubmit data-atual="{{ usuario.perfil }}" aria-label="Perfil de {{ usuario.email }}">
+                                                {% for chave, rotulo in perfis.items %}
+                                                    <option value="{{ chave }}" {% if usuario.perfil == chave %}selected{% endif %}>{{ rotulo }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <noscript><button type="submit" class="btn-filtrar">Salvar</button></noscript>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if usuario.motivo_bloqueio %}
+                                        <span class="selo-status {% if usuario.is_active %}ativo{% endif %}" title="{{ usuario.motivo_bloqueio }}">{% if usuario.is_active %}Ativa{% else %}Inativa{% endif %}</span>
+                                    {% else %}
+                                        <form action="{% url 'cliente_alternar_ativo' usuario.ref_gestao %}" method="POST" data-ajax="cliente-ativo">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <button type="submit" class="selo-status {% if usuario.is_active %}ativo{% endif %}" title="Clique para {% if usuario.is_active %}desativar{% else %}reativar{% endif %}">{% if usuario.is_active %}Ativa{% else %}Inativa{% endif %}</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'clientes_historico' %}?cliente={{ usuario.ref_gestao }}" class="link-historico" title="Histórico desta conta"><i class="bi bi-clock-history"></i></a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="sem-clientes">Nenhuma conta encontrada.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if pagina.has_other_pages %}
+                <nav class="paginacao" aria-label="Páginas">
+                    {% if pagina.has_previous %}
+                        <a href="?{% if parametros %}{{ parametros }}&{% endif %}page={{ pagina.previous_page_number }}">‹ Anterior</a>
+                    {% endif %}
+                    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                    {% if pagina.has_next %}
+                        <a href="?{% if parametros %}{{ parametros }}&{% endif %}page={{ pagina.next_page_number }}">Próxima ›</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/acoes.js' %}"></script>
+{% endblock %}

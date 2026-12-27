@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+Senha alterada
+{% endblock %}
+
+{% block estilo %}
+<link rel="stylesheet" href="{% static 'style/login.css' %}">
+<link rel="stylesheet" href="{% static 'style/senha.css' %}">
+{% endblock %}
+
+{% block conteudo %}
+<div class="login-container senha-container">
+    <div class="login-box">
+        <h1>Senha alterada</h1>
+        <p class="senha-texto">Pronto! Sua senha foi atualizada. Já pode entrar com a nova senha.</p>
+
+        <div class="buttons-row">
+            <a href="{% url 'login' %}" class="btn-primary">Ir para o login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

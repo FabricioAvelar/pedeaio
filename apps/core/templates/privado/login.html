@@ -1,16 +1,13 @@
 {% extends 'base.html' %}
 {% load static %}
 
-
 {% block titulo %}
 Login
 {% endblock %}
 
-
 {% block estilo %}
 <link rel="stylesheet" href="{% static 'style/login.css' %}">
 {% endblock %}
-
 
 {% block conteudo %}
 <div class="login-container">
@@ -19,14 +16,8 @@ Login
         <form method="POST">
             {% csrf_token %}
 
-
-            <!-- Mantém a página que o usuário tentou acessar antes do login -->
-            <input
-                type="hidden"
-                name="next"
-                value="{{ request.GET.next }}"
-            >
-           
+            <!-- mantem a página que o usuário tentou acessar antes do login -->
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
             <div class="form-group">
                 <label for="email">E-mail</label>
                 <input
@@ -37,8 +28,6 @@ Login
                     placeholder="Digite seu e-mail"
                     required>
             </div>
-
-
 
 
             <div class="form-group">
@@ -52,24 +41,20 @@ Login
                     required>
             </div>
 
-
             {% if messages %}
                 {% for message in messages %}
                     <p class="erro">{{ message }}</p>
                 {% endfor %}
             {% endif %}
 
-
             <div class="buttons-row">
                 <button type="submit" class="btn-primary">Acessar conta</button>
-                <button type="button" class="btn-outline full">Esqueci minha senha</button>
+                <a href="{% url 'senha_esqueci' %}" class="btn-outline full">Esqueci minha senha</a>
             </div>
         </form>
     </div>
 
-
     <div class="divider" aria-hidden="true"></div>
-
 
     <div class="login-box register-box">
         <h2>Criar conta</h2>
@@ -77,6 +62,5 @@ Login
         <a href="{% url 'register' %}" class="btn-CC">Criar conta</a>
     </div>
 </div>
-
 
 {% endblock %}

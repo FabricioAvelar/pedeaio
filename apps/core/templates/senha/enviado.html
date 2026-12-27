@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+Verifique seu e-mail
+{% endblock %}
+
+{% block estilo %}
+<link rel="stylesheet" href="{% static 'style/login.css' %}">
+<link rel="stylesheet" href="{% static 'style/senha.css' %}">
+{% endblock %}
+
+{% block conteudo %}
+<div class="login-container senha-container">
+    <div class="login-box">
+        <h1>Verifique seu e-mail</h1>
+        <p class="senha-texto">Se o e-mail informado estiver cadastrado, você receberá em instantes um link para criar uma nova senha. O link vale por 1 hora.</p>
+        <p class="senha-texto">Não chegou? Olhe a caixa de spam ou tente de novo daqui a alguns minutos.</p>
+
+        <div class="buttons-row">
+            <a href="{% url 'login' %}" class="btn-primary">Voltar para o login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

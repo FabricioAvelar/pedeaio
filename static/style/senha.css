@@ -1,0 +1,37 @@
+/* CARTÃO DE RECUPERAÇÃO DE SENHA */
+
+.senha-container {
+    max-width: 480px;
+    padding: 40px;
+}
+
+.senha-texto {
+    margin-bottom: 20px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.senha-voltar {
+    margin-top: 20px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.senha-voltar a {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+/* LINK QUE FUNCIONA COMO BOTÃO */
+
+.senha-container .buttons-row a.btn-primary {
+    text-decoration: none;
+}
+
+/* DICA DAS REGRAS DE SENHA */
+
+.dica-senha {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}

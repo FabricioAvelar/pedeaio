@@ -3,6 +3,9 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.contrib import messages
+from django.http import JsonResponse
+
+from apps.core.ajax import eh_ajax, login_required_ajax
 
 # Usuário
 from .models import Produto, Categoria
@@ -72,9 +75,18 @@ def produto_editar(request, id):
 
     return render(request, 'privado/produto_gerenciar.html', context)
 
-@login_required
+@login_required_ajax
 def produto_alternar_disponibilidade(request, id):
     if not request.user.is_staff:
+        if eh_ajax(request):
+            return JsonResponse(
+                {
+                    'ok': False,
+                    'mensagem': 'Apenas administradores podem alterar o estoque.',
+                    'tipo': 'error',
+                },
+                status=403,
+            )
         return redirect('index')
 
     if request.method == 'POST':
@@ -85,6 +97,23 @@ def produto_alternar_disponibilidade(request, id):
 
         produto.disponivel = not produto.disponivel
         produto.save(update_fields=['disponivel'])
+
+        if produto.disponivel:
+            mensagem = f'"{produto.nome}" voltou ao estoque.'
+            tipo = 'success'
+        else:
+            mensagem = f'"{produto.nome}" foi marcado como esgotado.'
+            tipo = 'info'
+
+        if eh_ajax(request):
+            return JsonResponse({
+                'ok': True,
+                'disponivel': produto.disponivel,
+                'mensagem': mensagem,
+                'tipo': tipo,
+            })
+
+        getattr(messages, tipo)(request, mensagem)
 
     return redirect('produto_gerenciar')
 

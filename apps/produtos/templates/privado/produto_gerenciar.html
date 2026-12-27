@@ -2,7 +2,9 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block titulo %}Painel Administrativo{% endblock %}
+{% block titulo %}
+Painel Administrativo
+{% endblock %}
 
 {% block estilo %}
 <link rel="stylesheet" href="{% static 'style/dashboard.css' %}">
@@ -68,7 +70,7 @@
                                 <td>{{ produto.categoria.nome }}</td>
                                 <td>R$ {{ produto.preco }}</td>
                                 <td>
-                                    <form action="{% url 'produto_alternar_disponibilidade' produto.id %}" method="POST">
+                                    <form action="{% url 'produto_alternar_disponibilidade' produto.id %}" method="POST" data-ajax="disponibilidade">
                                         {% csrf_token %}
                                         <button type="submit" class="btn-disponibilidade {% if produto.disponivel %}ativo{% endif %}">
                                             {% if produto.disponivel %}Disponível{% else %}Esgotado{% endif %}
@@ -144,4 +146,8 @@
         </div>
     </main>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/acoes.js' %}"></script>
 {% endblock %}

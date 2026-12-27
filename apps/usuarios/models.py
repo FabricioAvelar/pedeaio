@@ -1,3 +1,4 @@
+from django.core import signing
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 
@@ -18,6 +19,69 @@ class Usuario(AbstractUser):
     def cpf_formatado(self):
         return formatar_cpf(self.cpf)
 
+    @property
+    def cpf_mascarado(self):
+        digitos = self.cpf or ''
+        if len(digitos) != 11:
+            return digitos
+        return f'***.{digitos[3:6]}.{digitos[6:9]}-**'
+
+    @property
+    def ref_gestao(self):
+        return signing.dumps(self.cpf, salt=SAL_REF_GESTAO)
+
+    @property
+    def perfil(self):
+        if self.is_staff:
+            return 'admin'
+        if self.is_entregador:
+            return 'entregador'
+        return 'cliente'
+
+    @property
+    def perfil_rotulo(self):
+        return PERFIS[self.perfil]
+
+
+SAL_REF_GESTAO = 'usuarios.gestao'
+
+PERFIS = {
+    'cliente': 'Cliente',
+    'entregador': 'Entregador',
+    'admin': 'Administrador',
+}
+
+
+class HistoricoUsuario(models.Model):
+    ACAO_PERFIL = 'perfil'
+    ACAO_STATUS = 'status'
+    ACOES = [
+        (ACAO_PERFIL, 'Perfil'),
+        (ACAO_STATUS, 'Status da conta'),
+    ]
+
+    alvo = models.ForeignKey(
+        Usuario, null=True, on_delete=models.SET_NULL, related_name='historico'
+    )
+    alvo_nome = models.CharField(max_length=200)
+    autor = models.ForeignKey(
+        Usuario, null=True, on_delete=models.SET_NULL, related_name='alteracoes_feitas'
+    )
+    autor_nome = models.CharField(max_length=200)
+    acao = models.CharField(max_length=10, choices=ACOES)
+    de = models.CharField(max_length=40)
+    para = models.CharField(max_length=40)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-criado_em', '-id']
+        verbose_name = 'histórico de usuário'
+        verbose_name_plural = 'histórico de usuários'
+
+    def __str__(self):
+        return f'{self.autor_nome} alterou {self.alvo_nome}: {self.de} → {self.para}'
+
+
 class Endereco(models.Model):
     usuario = models.ForeignKey(
         Usuario,
@@ -36,16 +100,3 @@ class Endereco(models.Model):
     @property
     def cep_formatado(self):
         return formatar_cep(self.cep)
-
-# class Favorito(models.Model):
-#     usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE)
-#     produto = models.CharField(max_length=100)
-#     def __str__(self):
-#         return self.produto
-
-# class Cupom(models.Model):
-#     codigo = models.CharField(max_length=30)
-#     desconto = models.IntegerField()
-#     ativo = models.BooleanField(default=True)
-#     def __str__(self):
-#         return self.codigo

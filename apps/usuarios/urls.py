@@ -8,6 +8,10 @@ from .views import (
     endereco_editar,
     endereco_excluir,
     dashboard,
+    clientes_gerenciar,
+    cliente_alterar_perfil,
+    cliente_alternar_ativo,
+    clientes_historico,
 )
 
 urlpatterns = [
@@ -21,5 +25,9 @@ urlpatterns = [
     path('endereco/cadastrar/', endereco_cadastrar, name='endereco_cadastrar'),
     path('endereco/<int:endereco_id>/editar/', endereco_editar, name='endereco_editar'),
     path('endereco/<int:endereco_id>/excluir/', endereco_excluir, name='endereco_excluir'),
-    
+
+    path('clientes/', clientes_gerenciar, name='clientes_gerenciar'),
+    path('clientes/historico/', clientes_historico, name='clientes_historico'),
+    path('clientes/<str:ref>/perfil/', cliente_alterar_perfil, name='cliente_alterar_perfil'),
+    path('clientes/<str:ref>/ativo/', cliente_alternar_ativo, name='cliente_alternar_ativo'),   
 ]
