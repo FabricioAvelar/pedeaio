@@ -1,0 +1,17 @@
+{% if pagina.paginator.num_pages > 1 %}
+<nav class="paginacao" aria-label="Paginação">
+    {% if pagina.has_previous %}
+        <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}pagina={{ pagina.previous_page_number }}" rel="prev">&laquo; Anterior</a>
+    {% else %}
+        <span class="paginacao-off">&laquo; Anterior</span>
+    {% endif %}
+
+    <span class="paginacao-info">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+
+    {% if pagina.has_next %}
+        <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}pagina={{ pagina.next_page_number }}" rel="next">Próxima &raquo;</a>
+    {% else %}
+        <span class="paginacao-off">Próxima &raquo;</span>
+    {% endif %}
+</nav>
+{% endif %}
