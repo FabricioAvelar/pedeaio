@@ -23,7 +23,7 @@
 
     <div class="detalhe-card">
 
-        <div class="detalhe-imagem moldura-produto">
+        <div class="detalhe-imagem moldura-produto"{% if produto.imagem %} style="--foto: url('{{ produto.imagem.url }}')"{% endif %}>
             {% if produto.imagem %}
                 <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
             {% else %}

@@ -88,7 +88,7 @@ Produtos
                                     class="produto-link"
                                 >
 
-                                    <div class="image moldura-produto">
+                                    <div class="image moldura-produto"{% if produto.imagem %} style="--foto: url('{{ produto.imagem.url }}')"{% endif %}>
 
                                         {% if produto.imagem %}
 
